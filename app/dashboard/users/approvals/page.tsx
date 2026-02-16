@@ -1,0 +1,431 @@
+"use client";
+
+import { useState } from "react";
+import { Eye } from "lucide-react";
+import { Header } from "@/components/header";
+import { UserDetailsModal } from "@/components/user-details-modal";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+const approvals = [
+  {
+    id: 2345,
+    name: "Nina Collin",
+    email: "ninacollin@example.com",
+    country: "Peru",
+    state: "Lima",
+    province: "PE",
+    documents: [
+      {
+        name: "NID Document 1",
+        file: "cac_certificate.pdf",
+        size: "2.4 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "NID Document 2",
+        file: "owner_id.pdf",
+        size: "1.1 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "Selfie",
+        file: "bank_statement.pdf",
+        size: "3.8 MB",
+        date: "2024-01-11",
+      },
+    ],
+  },
+  {
+    id: 2346,
+    name: "Thomas De Smet",
+    email: "220thomas.desmet@mail.be",
+    country: "USA",
+    state: "New York",
+    province: "NY",
+    documents: [
+      {
+        name: "NID Document 1",
+        file: "cac_certificate.pdf",
+        size: "2.4 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "NID Document 2",
+        file: "owner_id.pdf",
+        size: "1.1 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "Selfie",
+        file: "bank_statement.pdf",
+        size: "3.8 MB",
+        date: "2024-01-11",
+      },
+    ],
+  },
+  {
+    id: 2347,
+    name: "Nina Collin",
+    email: "ninacollin@example.com",
+    country: "Canada",
+    state: "Toronto",
+    province: "ON",
+    documents: [
+      {
+        name: "NID Document 1",
+        file: "cac_certificate.pdf",
+        size: "2.4 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "NID Document 2",
+        file: "owner_id.pdf",
+        size: "1.1 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "Selfie",
+        file: "bank_statement.pdf",
+        size: "3.8 MB",
+        date: "2024-01-11",
+      },
+    ],
+  },
+  {
+    id: 2348,
+    name: "Nina Collin",
+    email: "ninacollin@example.com",
+    country: "Mexico",
+    state: "Mexico City",
+    province: "MX",
+    documents: [
+      {
+        name: "NID Document 1",
+        file: "cac_certificate.pdf",
+        size: "2.4 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "NID Document 2",
+        file: "owner_id.pdf",
+        size: "1.1 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "Selfie",
+        file: "bank_statement.pdf",
+        size: "3.8 MB",
+        date: "2024-01-11",
+      },
+    ],
+  },
+  {
+    id: 2349,
+    name: "Nina Collin",
+    email: "ninacollin@example.com",
+    country: "Brazil",
+    state: "São Paulo",
+    province: "SP",
+    documents: [
+      {
+        name: "NID Document 1",
+        file: "cac_certificate.pdf",
+        size: "2.4 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "NID Document 2",
+        file: "owner_id.pdf",
+        size: "1.1 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "Selfie",
+        file: "bank_statement.pdf",
+        size: "3.8 MB",
+        date: "2024-01-11",
+      },
+    ],
+  },
+  {
+    id: 2350,
+    name: "Nina Collin",
+    email: "ninacollin@example.com",
+    country: "Argentina",
+    state: "Buenos Aires",
+    province: "BA",
+    documents: [
+      {
+        name: "NID Document 1",
+        file: "cac_certificate.pdf",
+        size: "2.4 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "NID Document 2",
+        file: "owner_id.pdf",
+        size: "1.1 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "Selfie",
+        file: "bank_statement.pdf",
+        size: "3.8 MB",
+        date: "2024-01-11",
+      },
+    ],
+  },
+  {
+    id: 2351,
+    name: "Nina Collin",
+    email: "ninacollin@example.com",
+    country: "Colombia",
+    state: "Bogotá",
+    province: "DC",
+    documents: [
+      {
+        name: "NID Document 1",
+        file: "cac_certificate.pdf",
+        size: "2.4 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "NID Document 2",
+        file: "owner_id.pdf",
+        size: "1.1 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "Selfie",
+        file: "bank_statement.pdf",
+        size: "3.8 MB",
+        date: "2024-01-11",
+      },
+    ],
+  },
+  {
+    id: 2352,
+    name: "Nina Collin",
+    email: "ninacollin@example.com",
+    country: "Chile",
+    state: "Santiago",
+    province: "RM",
+    documents: [
+      {
+        name: "NID Document 1",
+        file: "cac_certificate.pdf",
+        size: "2.4 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "NID Document 2",
+        file: "owner_id.pdf",
+        size: "1.1 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "Selfie",
+        file: "bank_statement.pdf",
+        size: "3.8 MB",
+        date: "2024-01-11",
+      },
+    ],
+  },
+  {
+    id: 2353,
+    name: "Nina Collin",
+    email: "ninacollin@example.com",
+    country: "Ecuador",
+    state: "Quito",
+    province: "PZ",
+    documents: [
+      {
+        name: "NID Document 1",
+        file: "cac_certificate.pdf",
+        size: "2.4 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "NID Document 2",
+        file: "owner_id.pdf",
+        size: "1.1 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "Selfie",
+        file: "bank_statement.pdf",
+        size: "3.8 MB",
+        date: "2024-01-11",
+      },
+    ],
+  },
+  {
+    id: 2354,
+    name: "Nina Collin",
+    email: "ninacollin@example.com",
+    country: "Venezuela",
+    state: "Caracas",
+    province: "DF",
+    documents: [
+      {
+        name: "NID Document 1",
+        file: "cac_certificate.pdf",
+        size: "2.4 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "NID Document 2",
+        file: "owner_id.pdf",
+        size: "1.1 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "Selfie",
+        file: "bank_statement.pdf",
+        size: "3.8 MB",
+        date: "2024-01-11",
+      },
+    ],
+  },
+  {
+    id: 2355,
+    name: "Nina Collin",
+    email: "ninacollin@example.com",
+    country: "Costa Rica",
+    state: "San José",
+    province: "SJ",
+    documents: [
+      {
+        name: "NID Document 1",
+        file: "cac_certificate.pdf",
+        size: "2.4 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "NID Document 2",
+        file: "owner_id.pdf",
+        size: "1.1 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "Selfie",
+        file: "bank_statement.pdf",
+        size: "3.8 MB",
+        date: "2024-01-11",
+      },
+    ],
+  },
+  {
+    id: 2356,
+    name: "Nina Collin",
+    email: "ninacollin@example.com",
+    country: "Panama",
+    state: "Panama City",
+    province: "PA",
+    documents: [
+      {
+        name: "NID Document 1",
+        file: "cac_certificate.pdf",
+        size: "2.4 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "NID Document 2",
+        file: "owner_id.pdf",
+        size: "1.1 MB",
+        date: "2024-01-10",
+      },
+      {
+        name: "Selfie",
+        file: "bank_statement.pdf",
+        size: "3.8 MB",
+        date: "2024-01-11",
+      },
+    ],
+  },
+];
+
+export default function UsersApprovalsPage() {
+  const [selectedUser, setSelectedUser] = useState<
+    (typeof approvals)[0] | null
+  >(null); 
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<{
+    type: "accept" | "decline" | null;
+    userId: number | null;
+  }>({ type: null, userId: null });
+
+  return (
+    <div>
+      <div className="space-y-6 p-2">
+        <h1 className="text-xl font-bold">User Approvals</h1>
+        {/* Table */}
+        <div className="rounded-lg border border-border bg-white shadow-sm">
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-border hover:bg-transparent">
+                  <TableHead className="text-foreground">ID</TableHead>
+                  <TableHead className="text-foreground">Full Name</TableHead>
+                  <TableHead className="text-foreground">Email</TableHead>
+                  <TableHead className="text-foreground">Country</TableHead>
+                  <TableHead className="text-right text-foreground">
+                    Action
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {approvals.map((approval) => (
+                  <TableRow key={approval.id} className="hover:bg-[#FAFAFA]">
+                    <TableCell className="text-sm text-foreground">
+                      {approval.id}
+                    </TableCell>
+                    <TableCell className="text-sm text-foreground">
+                      {approval.name}
+                    </TableCell>
+                    <TableCell className="text-sm text-foreground">
+                      {approval.email}
+                    </TableCell>
+                    <TableCell className="text-sm text-foreground">
+                      {approval.country}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <button
+                        onClick={() => {
+                          setSelectedUser(approval);
+                          setIsModalOpen(true);
+                        }}
+                        className="rounded-lg p-2 text-[#204A87] hover:bg-[#204A87]/10"
+                      >
+                        <Eye className="h-5 w-5" />
+                      </button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      </div>
+
+      {/* User Details Modal */}
+      {selectedUser && (
+        <UserDetailsModal
+          isOpen={isModalOpen}
+          onClose={() => {
+            setIsModalOpen(false);
+            setSelectedUser(null);
+          }}
+          user={{ ...selectedUser, isApproval: true }}
+        />
+      )}
+    </div>
+  );
+}

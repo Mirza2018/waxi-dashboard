@@ -1,0 +1,186 @@
+"use client";
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { ChevronDown, Search } from "lucide-react";
+
+
+
+
+const transactionData = [
+  {
+    id: "TXN001",
+    type: "Subscription",
+    userName: "Nina Collin",
+    amount: "+$250",
+    date: "2025-01-14",
+    status: "Completed",
+  },
+  {
+    id: "TXN002",
+    type: "Subscription",
+    userName: "Nina Collin",
+    amount: "+$50",
+    date: "2025-01-14",
+    status: "Completed",
+  },
+  {
+    id: "TXN003",
+    type: "Commission",
+    userName: "Nina Collin",
+    amount: "+$1000",
+    date: "2025-01-13",
+    status: "Pending",
+  },
+  {
+    id: "TXN004",
+    type: "Commission",
+    userName: "Nina Collin",
+    amount: "+$99",
+    date: "2025-01-13",
+    status: "Completed",
+  },
+  {
+    id: "TXN005",
+    type: "Commission",
+    userName: "Nina Collin",
+    amount: "+$500",
+    date: "2025-01-12",
+    status: "Completed",
+  },
+];
+const COLORS = ["#204A87", "#8B5CF6", "#2563EB", "#F59E0B"];
+export default function EarningsPage() {
+      const [searchQuery, setSearchQuery] = useState("");
+      const [currentPage, setCurrentPage] = useState(1);
+      const [userType, setUserType] = useState("all");
+
+
+  return (
+    <div>
+      <div className="space-y-6 p-2">
+        <h1 className="text-xl font-bold">Earnings</h1>
+        {/* Search and Filter */}
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="relative flex-1 md:max-w-md">
+            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Search..."
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="pl-10"
+            />
+          </div>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                className="border-[#204A87] text-[#204A87] hover:bg-[#204A87]/5 bg-transparent"
+              >
+                Status
+                <ChevronDown className="ml-2 h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => setUserType("all")}>
+                All
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setUserType("Subscription")}>
+                Subscription
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setUserType("Commission")}>
+                Commission
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
+        {/* Transactions */}
+        <div className="rounded-lg border border-border bg-white shadow-sm">
+          <div className="border-b border-border px-6 py-4">
+            <h3 className="text-lg font-semibold text-foreground">
+              Recent Transactions
+            </h3>
+          </div>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-border hover:bg-transparent">
+                  <TableHead className="text-foreground">ID</TableHead>
+                  <TableHead className="text-foreground">User Name</TableHead>
+                  <TableHead className="text-foreground">Amount</TableHead>
+                  <TableHead className="text-foreground">Type</TableHead>
+                  <TableHead className="text-foreground">
+                    Transaction ID
+                  </TableHead>
+                  <TableHead className="text-foreground">Date</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {transactionData.map((transaction) => (
+                  <TableRow key={transaction.id} className="hover:bg-[#FAFAFA]">
+                    <TableCell className="text-sm text-foreground">
+                      {transaction.id}
+                    </TableCell>
+                    <TableCell className="text-sm text-foreground">
+                      {transaction.userName}
+                    </TableCell>
+                    <TableCell
+                      className={`text-sm font-medium ${
+                        transaction.amount.startsWith("+")
+                          ? "text-[#22C55E]"
+                          : "text-destructive"
+                      }`}
+                    >
+                      {transaction.amount}
+                    </TableCell>
+                    <TableCell className="text-sm text-foreground">
+                      {transaction.type}
+                    </TableCell>
+
+                    <TableCell className="text-sm text-foreground">
+                      TNX011010228
+                    </TableCell>
+                    <TableCell className="text-sm text-foreground">
+                      11/11/25
+                    </TableCell>
+                    {/* <TableCell>
+                      <span
+                        className={`inline-block rounded-full px-3 py-1 text-xs font-medium ${
+                          transaction.status === "Completed"
+                            ? "bg-[#22C55E]/10 text-[#22C55E]"
+                            : "bg-[#F59E0B]/10 text-[#F59E0B]"
+                        }`}
+                      >
+                        {transaction.status}
+                      </span>
+                    </TableCell> */}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

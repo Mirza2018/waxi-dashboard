@@ -1,0 +1,366 @@
+"use client";
+
+import { useState } from "react";
+import { Header } from "@/components/header";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ChevronDown, Search } from "lucide-react";
+
+const pendingRaffles = [
+  {
+    id: 2345,
+    prize: "$1000",
+    type: "Cash",
+    createdBy: "Jacob Bell",
+    entryFee: "$10",
+    drawDates: "Jan 26, 2026 | 02:26",
+    minParticipants: 5,
+    maxParticipants: 20,
+  },
+  {
+    id: 2345,
+    prize: "PS5 Pro",
+    type: "Goods",
+    createdBy: "Jacob Bell",
+    entryFee: "$10",
+    drawDates: "Jan 26, 2026 | 02:26",
+    minParticipants: 5,
+    maxParticipants: 20,
+  },
+  {
+    id: 2345,
+    prize: "$1000",
+    type: "Cash",
+    createdBy: "Jacob Bell",
+    entryFee: "$10",
+    drawDates: "Jan 26, 2026 | 02:26",
+    minParticipants: 5,
+    maxParticipants: 20,
+  },
+  {
+    id: 2345,
+    prize: "iPhone 16 Pro",
+    type: "Goods",
+    createdBy: "Jacob Bell",
+    entryFee: "$10",
+    drawDates: "Jan 26, 2026 | 02:26",
+    minParticipants: 5,
+    maxParticipants: 20,
+  },
+  {
+    id: 2345,
+    prize: "$1000",
+    type: "Cash",
+    createdBy: "Jacob Bell",
+    entryFee: "$10",
+    drawDates: "Jan 26, 2026 | 02:26",
+    minParticipants: 5,
+    maxParticipants: 20,
+  },
+  {
+    id: 2345,
+    prize: "$1000",
+    type: "Cash",
+    createdBy: "Jacob Bell",
+    entryFee: "$10",
+    drawDates: "Jan 26, 2026 | 02:26",
+    minParticipants: 5,
+    maxParticipants: 20,
+  },
+  {
+    id: 2345,
+    prize: "$1000",
+    type: "Cash",
+    createdBy: "Jacob Bell",
+    entryFee: "$10",
+    drawDates: "Jan 26, 2026 | 02:26",
+    minParticipants: 5,
+    maxParticipants: 20,
+  },
+  {
+    id: 2345,
+    prize: "$1000",
+    type: "Cash",
+    createdBy: "Jacob Bell",
+    entryFee: "$10",
+    drawDates: "Jan 26, 2026 | 02:26",
+    minParticipants: 5,
+    maxParticipants: 20,
+  },
+  {
+    id: 2345,
+    prize: "$1000",
+    type: "Cash",
+    createdBy: "Jacob Bell",
+    entryFee: "$10",
+    drawDates: "Jan 26, 2026 | 02:26",
+    minParticipants: 5,
+    maxParticipants: 20,
+  },
+  {
+    id: 2345,
+    prize: "$1000",
+    type: "Cash",
+    createdBy: "Jacob Bell",
+    entryFee: "$10",
+    drawDates: "Jan 26, 2026 | 02:26",
+    minParticipants: 5,
+    maxParticipants: 20,
+  },
+  {
+    id: 2345,
+    prize: "$1000",
+    type: "Cash",
+    createdBy: "Jacob Bell",
+    entryFee: "$10",
+    drawDates: "Jan 26, 2026 | 02:26",
+    minParticipants: 5,
+    maxParticipants: 20,
+  },
+  {
+    id: 2345,
+    prize: "$1000",
+    type: "Cash",
+    createdBy: "Jacob Bell",
+    entryFee: "$10",
+    drawDates: "Jan 26, 2026 | 02:26",
+    minParticipants: 5,
+    maxParticipants: 20,
+  },
+];
+
+export default function RaffleApprovalPage() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [userType, setUserType] = useState("all");
+
+  const [confirmAction, setConfirmAction] = useState<{
+    type: "accept" | "decline" | null;
+    raffleId: number | null;
+  }>({ type: null, raffleId: null });
+
+  const handleAccept = () => {
+    setConfirmAction({ type: null, raffleId: null });
+  };
+
+  const handleDecline = () => {
+    setConfirmAction({ type: null, raffleId: null });
+  };
+
+  return (
+    <div>
+      <div className="space-y-6 p-2">
+        <h1 className="text-xl font-bold">Approvals</h1>
+        {/* Search and Filter */}
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="relative flex-1 md:max-w-md">
+            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Search..."
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="pl-10"
+            />
+          </div>
+          <div className="flex gap-4">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="border-[#204A87] text-[#204A87] hover:bg-[#204A87]/5 bg-transparent"
+                >
+                  Status
+                  <ChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => setUserType("all")}>
+                  All
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setUserType("Free")}>
+                  Free
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setUserType("Pro")}>
+                  Pro
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="border-[#204A87] text-[#204A87] hover:bg-[#204A87]/5 bg-transparent"
+                >
+                  Types
+                  <ChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => setUserType("all")}>
+                  All Users
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setUserType("Cash")}>
+                  Cash
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setUserType("Goods")}>
+                  Goods
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>{" "}
+          </div>
+        </div>
+        {/* Table */}
+        <div className="rounded-lg border border-border bg-white shadow-sm">
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-border hover:bg-transparent">
+                  <TableHead className="text-foreground">ID</TableHead>
+                  <TableHead className="text-foreground">Prize</TableHead>
+                  <TableHead className="text-foreground">Type</TableHead>
+                  <TableHead className="text-foreground">Created By</TableHead>
+                  <TableHead className="text-foreground">Entry Fee</TableHead>
+                  <TableHead className="text-foreground">Draw Dates</TableHead>
+                  <TableHead className="text-foreground">
+                    Min Participants
+                  </TableHead>
+                  <TableHead className="text-foreground">
+                    Max Participants
+                  </TableHead>
+                  <TableHead className="text-foreground">Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {pendingRaffles.map((raffle, idx) => (
+                  <TableRow key={idx} className="hover:bg-[#FAFAFA]">
+                    <TableCell className="text-sm text-foreground">
+                      {raffle.id}
+                    </TableCell>
+                    <TableCell className="text-sm text-foreground">
+                      {raffle.prize}
+                    </TableCell>
+                    <TableCell className="text-sm text-foreground">
+                      {raffle.type}
+                    </TableCell>
+                    <TableCell className="text-sm text-foreground">
+                      {raffle.createdBy}
+                    </TableCell>
+                    <TableCell className="text-sm text-foreground">
+                      {raffle.entryFee}
+                    </TableCell>
+                    <TableCell className="text-sm text-foreground">
+                      {raffle.drawDates}
+                    </TableCell>
+                    <TableCell className="text-sm text-foreground">
+                      {raffle.minParticipants}
+                    </TableCell>
+                    <TableCell className="text-sm text-foreground">
+                      {raffle.maxParticipants}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex gap-2">
+                        <Button
+                          onClick={() =>
+                            setConfirmAction({
+                              type: "accept",
+                              raffleId: raffle.id,
+                            })
+                          }
+                          className="bg-[#22C55E] text-white hover:bg-[#22C55E]/90"
+                        >
+                          Accept
+                        </Button>
+                        <Button
+                          onClick={() =>
+                            setConfirmAction({
+                              type: "decline",
+                              raffleId: raffle.id,
+                            })
+                          }
+                          className="bg-[#F64A56] text-white hover:bg-[#F64A56]/90"
+                        >
+                          Decline
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      </div>
+
+      {/* Accept Confirmation Dialog */}
+      <AlertDialog
+        open={confirmAction.type === "accept"}
+        onOpenChange={() => setConfirmAction({ type: null, raffleId: null })}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Are you sure to Accept this Draw?
+            </AlertDialogTitle>
+          </AlertDialogHeader>
+          <div className="flex gap-3">
+            <AlertDialogCancel>No</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleAccept}
+              className="bg-[#22C55E] text-white hover:bg-[#22C55E]/90"
+            >
+              Yes
+            </AlertDialogAction>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Decline Confirmation Dialog */}
+      <AlertDialog
+        open={confirmAction.type === "decline"}
+        onOpenChange={() => setConfirmAction({ type: null, raffleId: null })}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Are you sure to Decline this Draw?
+            </AlertDialogTitle>
+          </AlertDialogHeader>
+          <div className="flex gap-3">
+            <AlertDialogCancel>No</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDecline}
+              className="bg-[#F64A56] text-white hover:bg-[#F64A56]/90"
+            >
+              Yes
+            </AlertDialogAction>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
