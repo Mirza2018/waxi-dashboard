@@ -161,7 +161,7 @@ const Profile = () => {
               <button
                 type="button"
                 onClick={triggerFileInput}
-                className="absolute bottom-0 right-0 bg-teal-700 hover:bg-teal-800 text-white rounded-full p-1.5"
+                className="absolute bottom-0 right-0 bg-[#204A87]hover:bg-teal-800 text-white rounded-full p-1.5"
               >
                 <Camera className="h-3.5 w-3.5" />
               </button>
