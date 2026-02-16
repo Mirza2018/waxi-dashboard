@@ -122,7 +122,7 @@ const Profile = () => {
           onClick={() => setActiveTab("edit")}
           className={cn(
             activeTab === "edit"
-              ? "bg-teal-700 hover:bg-teal-800 text-white"
+              ? "bg-[#204A87] text-white"
               : "bg-gray-200 hover:bg-gray-300 text-gray-700",
           )}
         >
@@ -132,7 +132,7 @@ const Profile = () => {
           onClick={() => setActiveTab("password")}
           className={cn(
             activeTab === "password"
-              ? "bg-teal-700 hover:bg-teal-800 text-white"
+              ? "bg-[#204A87] text-white"
               : "bg-gray-200 hover:bg-gray-300 text-gray-700",
           )}
         >
@@ -210,10 +210,7 @@ const Profile = () => {
 
           {/* Submit Button */}
           <div className="flex justify-end pt-4">
-            <Button
-              type="submit"
-              className="bg-teal-700 hover:bg-teal-800 text-white px-8"
-            >
+            <Button type="submit" className="bg-[#204A87] text-white px-8">
               Edit Profile
             </Button>
           </div>
@@ -321,10 +318,7 @@ const Profile = () => {
 
           {/* Submit Button */}
           <div className="flex justify-end pt-4">
-            <Button
-              type="submit"
-              className="bg-teal-700 hover:bg-teal-800 text-white px-8"
-            >
+            <Button type="submit" className="bg-[#204A87] text-white px-8">
               Change Password
             </Button>
           </div>
