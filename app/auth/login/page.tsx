@@ -1,28 +1,91 @@
-'use client'
+"use client";
 
-import React from "react"
+import React from "react";
 
-import { useState } from 'react'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Checkbox } from '@/components/ui/checkbox'
-import Link from 'next/link'
-import { Eye, EyeOff } from 'lucide-react'
-import { useRouter } from "next/navigation"
+import { useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import Link from "next/link";
+import { Eye, EyeOff } from "lucide-react";
+
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
+import { useUserLoginMutation } from "@/redux/api/authApi";
+import { useDispatch } from "react-redux";
+import Cookies from "universal-cookie";
+import {
+  clearAuth,
+  setAccessToken,
+  setUserInfo,
+} from "@/redux/slices/authSlice";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
-  const [rememberMe, setRememberMe] = useState(false)
-const router = useRouter();
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault()
-    console.log('Login:', { email, password, rememberMe })
-    router.push('/dashboard/overview')
-  }
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
+  const [rememberMe, setRememberMe] = useState(false);
+
+  const [userLogin] = useUserLoginMutation();
+  const dispatch = useDispatch();
+  const cookies = new Cookies();
+  const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const router = useRouter();
+  // const handleLogin = (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   console.log("Login:", { email, password });
+  //   return;
+  //   router.push("/dashboard/overview");
+  // };
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    dispatch(clearAuth());
+    const loginData = {
+      email,
+      password,
+    };
+    const toastId = toast.loading("Logging in...");
+    try {
+      const res = await userLogin(loginData).unwrap();
+
+      dispatch(setAccessToken(res?.data?.accessToken));
+      dispatch(setUserInfo(res?.data?.user));
+      cookies.set("waxi_dashboard_accessToken", res?.data?.accessToken);
+      toast.success(res.message || "Login successful", {
+        id: toastId,
+        duration: 2000,
+      });
+
+      if (res?.data?.user?.role !== "admin") {
+        return toast.warning("Please use admin Email to login Dashboard", {
+          id: toastId,
+          duration: 2000,
+        });
+      }
+
+      router.push("/dashboard/overview");
+      setIsLoading(false);
+    } catch (error: any) {
+      toast.error(
+        error?.data?.message ||
+          error?.error ||
+          "An error occurred during Login",
+        {
+          id: toastId,
+          duration: 2000,
+        },
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
   return (
     <div className="min-h-screen bg-[var(--main-bg)] flex items-center justify-center p-4">
       <Card className="w-full max-w-md bg-white p-8 border border-[var(--secondary-bg)] shadow-lg">
@@ -33,7 +96,9 @@ const router = useRouter();
 
         {/* Title */}
         <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold text-[var(--highlight)] mb-2">Welcome back!</h2>
+          <h2 className="text-2xl font-bold text-[var(--highlight)] mb-2">
+            Welcome back!
+          </h2>
           <p className="text-sm text-[var(--secondary-text)]">
             Enter your details and login to your account.
           </p>
@@ -63,7 +128,7 @@ const router = useRouter();
             </label>
             <div className="relative">
               <Input
-                type={showPassword ? 'text' : 'password'}
+                type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="bg-[var(--main-bg)] border-[var(--secondary-bg)] pr-10"
@@ -91,7 +156,10 @@ const router = useRouter();
               checked={rememberMe}
               onCheckedChange={(checked) => setRememberMe(checked as boolean)}
             />
-            <label htmlFor="remember" className="text-sm text-[var(--secondary-text)] cursor-pointer">
+            <label
+              htmlFor="remember"
+              className="text-sm text-[var(--secondary-text)] cursor-pointer"
+            >
               Remember me
             </label>
           </div>
@@ -99,9 +167,11 @@ const router = useRouter();
           {/* Login Button */}
           <Button
             type="submit"
+            disabled={isLoading}
             className="w-full bg-[var(--highlight)] hover:bg-[var(--highlight)]/90 text-white font-semibold h-12"
           >
             Sign in
+            {isLoading ? " Sign in..." : " Sign in"}
           </Button>
         </form>
 
@@ -116,5 +186,5 @@ const router = useRouter();
         </div>
       </Card>
     </div>
-  )
+  );
 }

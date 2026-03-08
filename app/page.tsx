@@ -1,14 +1,60 @@
-'use client'
+"use client";
 
-import { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { RootState } from "@/redux/store";
+import { jwtDecode } from "jwt-decode";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { useSelector } from "react-redux";
 
-export default function Page() {
-  const router = useRouter()
+interface DecodedToken {
+  email?: string;
+  exp?: number;
+}
+
+export default function HomePage() {
+  const token = useSelector((state: RootState) => state.auth.accessToken);
+  const router = useRouter();
 
   useEffect(() => {
-    router.replace('/auth/login')
-  }, [router])
+    // If no token → go to sign in
+    if (!token) {
+      router.replace("/auth/login");
+      return;
+    }
 
-  return null
+    try {
+      const decoded: DecodedToken = jwtDecode(token);
+
+      // If token expired → go to sign in
+      if (decoded.exp && decoded.exp * 1000 < Date.now()) {
+        router.replace("/auth/login");
+        return;
+      }
+
+      // If email missing → invalid token
+      if (!decoded?.email) {
+        router.replace("/auth/login");
+        return;
+      }
+
+      // Everything valid → go to dashboard
+      router.replace("/dashboard/overview");
+    } catch (error) {
+      console.error("Invalid token:", error);
+      router.replace("/auth/login");
+    }
+  }, [token, router]);
+
+  return (
+    <div className="flex items-center justify-center min-h-screen">
+      <div className="text-center space-y-2">
+        <div className="inline-block">
+          <div className="w-12 h-12 rounded-lg bg-primary flex items-center justify-center animate-pulse">
+            <span className="text-primary-foreground font-bold text-lg">W</span>
+          </div>
+        </div>
+        <p className="text-muted-foreground">Loading Waxi Dashboard...</p>
+      </div>
+    </div>
+  );
 }

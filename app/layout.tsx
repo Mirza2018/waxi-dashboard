@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { Onest, Playfair_Display } from 'next/font/google'
 
 import './globals.css'
+import ClientLayout from "./ClientLayout"
 
 const onest = Onest({ 
   subsets: ['latin'],
@@ -15,10 +16,10 @@ const playfair = Playfair_Display({
 })
 
 export const metadata: Metadata = {
-  title: 'WAXI Admin Dashboard',
-  description: 'Raffle Platform Admin Dashboard',
-  generator: 'v0.app',
-}
+  title: "WAXI Admin Dashboard",
+  description: "Admin Dashboard for WAXI App Management",
+  generator: "Mirza",
+};
 
 export default function RootLayout({
   children,
@@ -27,9 +28,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${onest.variable} ${playfair.variable} font-onest antialiased`}>
-        {children}
+      <body
+        className={`${onest.variable} ${playfair.variable} font-onest antialiased`}
+      >
+        <ClientLayout> {children}</ClientLayout>
       </body>
     </html>
-  )
+  );
 }

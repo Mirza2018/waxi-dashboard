@@ -1,60 +1,138 @@
-'use client'
+"use client";
 
-import React from "react"
+import React from "react";
 
-import { useState } from 'react'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import Link from 'next/link'
-import { Mail } from 'lucide-react'
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import Link from "next/link";
+import { Mail } from "lucide-react";
+
+import { useState, useRef, useEffect } from "react";
+
+import {
+  useUserResendVerifyOTPMutation,
+  useUserVerifyOTPMutation,
+} from "@/redux/api/authApi";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
+
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "@/redux/store";
+import { jwtDecode } from "jwt-decode";
+import { toast } from "sonner";
+import { clearAuth, setAccessToken } from "@/redux/slices/authSlice";
+import { useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 export default function VerifyOTPPage() {
-  const [otp, setOtp] = useState(['', '', '', '', '', ''])
-  const [isResending, setIsResending] = useState(false)
-  const [resendCount, setResendCount] = useState(0)
+  const [isResending, setIsResending] = useState(false);
+  // const [resendCount, setResendCount] = useState(0);
 
-  const handleOTPChange = (index: number, value: string) => {
-    if (value.length > 1) return // Only allow single digit
-    const newOtp = [...otp]
-    newOtp[index] = value
-    setOtp(newOtp)
+  const [otpVarify] = useUserVerifyOTPMutation();
+  const [resendOtp] = useUserResendVerifyOTPMutation();
+  const dispatch = useDispatch();
+  const router = useRouter();
+  const [otp, setOtp] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [email, setEmail] = useState("admin......@example.com");
+  const token = useSelector((state: RootState) => state.auth.accessToken);
+  const decodeToken: any = jwtDecode(token as string);
 
-    // Auto-focus next input
-    if (value && index < 5) {
-      const nextInput = document.querySelector(
-        `input[data-index="${index + 1}"]`
-      ) as HTMLInputElement
-      nextInput?.focus()
-    }
-  }
+
+  useEffect(() => {
+    setEmail(decodeToken.email);
+  }, [token]);
+
+
+  const handleOTPChange = (value: string) => {
+    setOtp(value);
+  };
 
   const handleKeyDown = (
     index: number,
-    e: React.KeyboardEvent<HTMLInputElement>
+    e: React.KeyboardEvent<HTMLInputElement>,
   ) => {
-    if (e.key === 'Backspace' && !otp[index] && index > 0) {
+    if (e.key === "Backspace" && !otp[index] && index > 0) {
       const prevInput = document.querySelector(
-        `input[data-index="${index - 1}"]`
-      ) as HTMLInputElement
-      prevInput?.focus()
+        `input[data-index="${index - 1}"]`,
+      ) as HTMLInputElement;
+      prevInput?.focus();
     }
-  }
+  };
+  const handleResend = async () => {
+    setIsResending(true);
+    setTimeout(() => setIsResending(false), 2000);
+    const toastId = toast.loading("OTP is sending..");
+    try {
+      const res = await resendOtp({}).unwrap();
+      toast.success(res?.message || "OTP is send to you Email please check", {
+        id: toastId,
+        duration: 2000,
+      });
+    } catch (error: any) {
+      toast.error(
+        error?.data?.message ||
+          error?.error ||
+          "An error occurred during resend otp",
+        {
+          id: toastId,
+          duration: 2000,
+        },
+      );
+    }
+  };
 
-  const handleResend = () => {
-    setIsResending(true)
-    setResendCount(resendCount + 1)
-    // Simulate API call
-    setTimeout(() => setIsResending(false), 2000)
-  }
+  // const handleResend1 = () => {
+  //   setIsResending(true);
+  //   // setResendCount(resendCount + 1);
+  //   // Simulate API call
+  //   setTimeout(() => setIsResending(false), 2000);
+  // };
 
-  const handleVerify = (e: React.FormEvent) => {
-    e.preventDefault()
-    const otpCode = otp.join('')
-    console.log('Verifying OTP:', otpCode)
-  }
+  // const handleVerify = (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   const otpCode = otp.join("");
+  //   console.log("Verifying OTP:", otpCode);
+  // };
 
-  const isFilled = otp.every((digit) => digit !== '')
+  const handleVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    const toastId = toast.loading("OTP is Verifying..");
+
+    const otpData = {
+      otp: otp,
+    };
+
+    try {
+      const res = await otpVarify(otpData).unwrap();
+      dispatch(clearAuth());
+      dispatch(setAccessToken(res?.data));
+      toast.success(res?.message || "OTP verify successful", {
+        id: toastId,
+        duration: 2000,
+      });
+
+      router.push("/auth/reset-password");
+    } catch (error: any) {
+      toast.error(
+        error?.data?.message ||
+          error?.error ||
+          "An error occurred during Login",
+        {
+          id: toastId,
+          duration: 2000,
+        },
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[var(--main-bg)] flex items-center justify-center p-4">
@@ -75,52 +153,70 @@ export default function VerifyOTPPage() {
             We sent a password reset link to
           </p>
           <p className="text-sm text-[var(--secondary-text)] font-medium">
-            user......@example.com
+            {email}
           </p>
         </div>
 
         {/* Form */}
         <form onSubmit={handleVerify} className="space-y-6">
           {/* OTP Input */}
-          <div>
-            <div className="flex gap-2 justify-center">
-              {otp.map((digit, index) => (
-                <Input
-                  key={index}
-                  data-index={index}
-                  type="number"
-                  inputMode="numeric"
-                  maxLength={1}
-                  value={digit}
-                  onChange={(e) => handleOTPChange(index, e.target.value)}
-                  onKeyDown={(e) => handleKeyDown(index, e)}
-                  className="w-14 h-14 text-center bg-white border-2 border-[var(--secondary-bg)] focus:border-[var(--highlight)] focus:outline-none"
-                  placeholder="0"
+          <div className="flex justify-center gap-3">
+            <InputOTP
+              value={otp}
+              maxLength={6}
+              onChange={(e) => handleOTPChange(e)}
+            >
+              <InputOTPGroup
+                className={cn(" text-center text-xl font-semibold  rounded-lg")}
+              >
+                <InputOTPSlot
+                  className="w-12 h-12 text-xl font-semibold text-center border border-[#140202]   focus:border-blue-700"
+                  index={0}
                 />
-              ))}
-            </div>
+                <InputOTPSlot
+                  className="w-12 h-12 text-xl font-semibold text-center border-r border-[#140202]   focus:border-blue-700"
+                  index={1}
+                />
+                <InputOTPSlot
+                  className="w-12 h-12 text-xl font-semibold text-center border-r border-[#140202]   focus:border-blue-700"
+                  index={2}
+                />
+                <InputOTPSlot
+                  className="w-12 h-12 text-xl font-semibold text-center border-r border-[#140202]   focus:border-blue-700"
+                  index={3}
+                />
+                <InputOTPSlot
+                  className="w-12 h-12 text-xl font-semibold text-center border-r border-[#140202]  focus:border-blue-700"
+                  index={4}
+                />
+                <InputOTPSlot
+                  className="w-12 h-12 text-xl font-semibold text-center border-r border-[#140202]   focus:border-blue-700"
+                  index={5}
+                />
+              </InputOTPGroup>
+            </InputOTP>
           </div>
 
           {/* Verify Button */}
           <Button
             type="submit"
-            disabled={!isFilled}
+            disabled={isLoading || otp.length !== 6}
             className="w-full bg-[var(--highlight)] hover:bg-[var(--highlight)]/90 text-white font-semibold h-12 disabled:opacity-50"
           >
-            Verify OTP
+            {isLoading ? "Verifying..." : "Verify OTP"}
           </Button>
         </form>
 
         {/* Resend Code */}
         <div className="mt-6 text-center">
           <p className="text-sm text-[var(--secondary-text)] mb-3">
-            Didn't receive the code?{' '}
+            Didn't receive the code?{" "}
             <button
               onClick={handleResend}
               disabled={isResending}
               className="text-[var(--highlight)] hover:underline disabled:opacity-50"
             >
-              {isResending ? 'Resending...' : 'Resend'}
+              {isResending ? "Resending..." : "Resend"}
             </button>
           </p>
 
@@ -134,5 +230,5 @@ export default function VerifyOTPPage() {
         </div>
       </Card>
     </div>
-  )
+  );
 }
