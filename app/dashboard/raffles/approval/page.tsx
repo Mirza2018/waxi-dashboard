@@ -27,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ChevronDown, Search } from "lucide-react";
+import { useRoomsPendingListQuery } from "@/redux/api/adminApi";
 
 const pendingRaffles = [
   {
@@ -154,7 +155,30 @@ const pendingRaffles = [
 export default function RaffleApprovalPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(8);
   const [userType, setUserType] = useState("all");
+
+  function cleanQueryParams(obj: Record<string, any>): Record<string, any> {
+    return Object.fromEntries(
+      Object.entries(obj).filter(([, value]) => value != null && value !== ""),
+    );
+  }
+
+  const params = {
+    page: currentPage,
+    limit: rowsPerPage,
+    ...(searchQuery && { searchTerm: searchQuery }),
+    // ...(selectedStatus !== "all" && { status: selectedStatus }),
+    // ...(isMultiple !== "all" && { isMultiBooking: isMultiple }),
+  };
+
+  const { data, isLoading } = useRoomsPendingListQuery(
+    cleanQueryParams(params),
+  );
+
+  const allRooms = data?.data?.data || [];
+  const pagination = data?.data?.meta;
+  const totalPages = pagination?.totalPage || 1;
 
   const [confirmAction, setConfirmAction] = useState<{
     type: "accept" | "decline" | null;
@@ -176,7 +200,14 @@ export default function RaffleApprovalPage() {
         {/* Search and Filter */}
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="relative flex-1 md:max-w-md">
-            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+            <Search
+              // value={searchQuery}
+              // onChange={(e) => {
+              //   setSearchQuery(e.target.value);
+              //   setCurrentPage(1);
+              // }}
+              className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
+            />
             <Input
               placeholder="Search..."
               value={searchQuery}

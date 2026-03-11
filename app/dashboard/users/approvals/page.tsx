@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Eye } from "lucide-react";
+import { Eye, Search } from "lucide-react";
 import { Header } from "@/components/header";
 import { UserDetailsModal } from "@/components/user-details-modal";
 import {
@@ -12,6 +12,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useUsersUnApproveListQuery } from "@/redux/api/adminApi";
+import { Input } from "@/components/ui/input";
 
 const approvals = [
   {
@@ -351,7 +353,7 @@ const approvals = [
     ],
   },
 ];
-
+ 
 export default function UsersApprovalsPage() {
   const [selectedUser, setSelectedUser] = useState<
     (typeof approvals)[0] | null
@@ -362,10 +364,65 @@ export default function UsersApprovalsPage() {
     userId: number | null;
   }>({ type: null, userId: null });
 
+  const [rowsPerPage, setRowsPerPage] = useState(8);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState("");
+  function cleanQueryParams(obj: Record<string, any>): Record<string, any> {
+    return Object.fromEntries(
+      Object.entries(obj).filter(([, value]) => value != null && value !== ""),
+    );
+  }
+
+  const params = {
+    page: currentPage,
+    limit: rowsPerPage,
+    ...(searchQuery && { searchTerm: searchQuery }),
+    // ...(selectedStatus !== "all" && { status: selectedStatus }),
+    // ...(isMultiple !== "all" && { isMultiBooking: isMultiple }),
+  };
+
+  const { data, isLoading } = useUsersUnApproveListQuery(cleanQueryParams(params));
+
+  const allUsers = data?.data?.admins || [];
+  const pagination = data?.data?.meta;
+  const totalPages = pagination?.totalPage || 1;
+
+
+
+
+
+
+
+
+
+
+
+
   return (
     <div>
       <div className="space-y-6 p-2">
         <h1 className="text-xl font-bold">User Approvals</h1>
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="relative flex-1 md:max-w-md">
+            <Search
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              placeholder="Search..."
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="pl-10"
+            />
+          </div>
+        </div>
         {/* Table */}
         <div className="rounded-lg border border-border bg-white shadow-sm">
           <div className="overflow-x-auto">
@@ -382,19 +439,19 @@ export default function UsersApprovalsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {approvals.map((approval) => (
-                  <TableRow key={approval.id} className="hover:bg-[#FAFAFA]">
+                {allUsers.map((approval) => (
+                  <TableRow key={approval._id} className="hover:bg-[#FAFAFA]">
                     <TableCell className="text-sm text-foreground">
-                      {approval.id}
+                      {approval?._id}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {approval.name}
+                      {approval?.fullName}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {approval.email}
+                      {approval?.email}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {approval.country}
+                      {approval?.address?.country || "N/A"}
                     </TableCell>
                     <TableCell className="text-right">
                       <button

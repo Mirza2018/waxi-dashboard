@@ -1,14 +1,14 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { X, Download } from 'lucide-react'
+import { useState } from "react";
+import { X, Download, FileText } from "lucide-react";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogClose,
-} from '@/components/ui/dialog'
+} from "@/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,23 +17,34 @@ import {
   AlertDialogDescription,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
-import { Button } from '@/components/ui/button'
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { getImageUrl } from "@/redux/getBaseUrl";
+import { toast } from "sonner";
+import {
+  useUserAcceptMutation,
+  useUserRejectMutation,
+} from "@/redux/api/adminApi";
 
 interface UserDetailsModalProps {
-  isOpen: boolean
-  onClose: () => void
+  isOpen: boolean;
+  onClose: () => void;
   user: {
-    id: number
-    name: string
-    email: string
-    country: string
-    state: string
-    province: string
-    isBanned?: boolean
-    isApproval?: boolean
-    documents?: Array<{ name: string; file: string; size: string; date: string }>
-  }
+    id: number;
+    name: string;
+    email: string;
+    country: string;
+    state: string;
+    province: string;
+    isBanned?: boolean;
+    isApproval?: boolean;
+    documents?: Array<{
+      name: string;
+      file: string;
+      size: string;
+      date: string;
+    }>;
+  };
 }
 
 export function UserDetailsModal({
@@ -41,33 +52,75 @@ export function UserDetailsModal({
   onClose,
   user,
 }: UserDetailsModalProps) {
-  const [showBanConfirm, setShowBanConfirm] = useState(false)
-  const [showUnbanConfirm, setShowUnbanConfirm] = useState(false)
-  const [showAcceptConfirm, setShowAcceptConfirm] = useState(false)
-  const [showDeclineConfirm, setShowDeclineConfirm] = useState(false)
-  const [isBanned, setIsBanned] = useState(user.isBanned || false)
+  const [showBanConfirm, setShowBanConfirm] = useState(false);
+  const [showUnbanConfirm, setShowUnbanConfirm] = useState(false);
+  const [showAcceptConfirm, setShowAcceptConfirm] = useState(false);
+  const [showDeclineConfirm, setShowDeclineConfirm] = useState(false);
+  const [isBanned, setIsBanned] = useState(user.isBanned || false);
+  const [userAccept] = useUserAcceptMutation();
+  const [userReject] = useUserRejectMutation();
 
   const handleBan = () => {
-    setIsBanned(true)
-    setShowBanConfirm(false)
-  }
+    setIsBanned(true);
+    setShowBanConfirm(false);
+  };
 
   const handleUnban = () => {
-    setIsBanned(false)
-    setShowUnbanConfirm(false)
-  }
+    setIsBanned(false);
+    setShowUnbanConfirm(false);
+  };
 
-  const handleAccept = () => {
-    setShowAcceptConfirm(false)
-    onClose()
-  }
+  const handleAccept = async () => {
+    const toastId = toast.loading("Please wait...");
+    try {
+      const res = await userAccept(user?._id).unwrap();
+      console.log();
+      toast.success(res?.message || "User approved successfully", {
+        id: toastId,
+        duration: 2000,
+      });
+    } catch (error) {
+      toast.error(
+        error?.data?.message ||
+          error?.error ||
+          "An error occurred during user approval",
+        {
+          id: toastId,
+          duration: 2000,
+        },
+      );
+    } finally {
+      setShowAcceptConfirm(false);
+      onClose();
+    }
+  };
 
-  const handleDecline = () => {
-    setShowDeclineConfirm(false)
-    onClose()
-  }
+  const handleDecline = async () => {
+    const toastId = toast.loading("Please wait...");
+    try {
+      const res = await userReject(user?._id).unwrap();
+      console.log();
+      toast.success(res?.message || "User Rejected successfully", {
+        id: toastId,
+        duration: 2000,
+      });
+    } catch (error) {
+      toast.error(
+        error?.data?.message ||
+          error?.error ||
+          "An error occurred during user rejection",
+        {
+          id: toastId,
+          duration: 2000,
+        },
+      );
+    } finally {
+      setShowDeclineConfirm(false);
+      onClose();
+    }
+  };
 
-  const isApprovalModal = user.isApproval === true
+  const isApprovalModal = user.isApproval === true;
 
   return (
     <>
@@ -76,12 +129,12 @@ export function UserDetailsModal({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-3">
               <img
-                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop"
-                alt={user.name}
+                src={getImageUrl(user?.profileImage)}
+                alt={user?.name}
                 className="h-12 w-12 rounded-full object-cover"
               />
               <span className="text-2xl font-bold text-[#204A87]">
-                {user.name}
+                {user?.fullName}
               </span>
             </DialogTitle>
           </DialogHeader>
@@ -97,11 +150,10 @@ export function UserDetailsModal({
                   <span className="text-sm font-medium text-foreground">
                     Email
                   </span>
-                  <span className="text-sm text-foreground">{user.email}</span>
+                  <span className="text-sm text-foreground">{user?.email}</span>
                 </div>
               </div>
             </div>
-
             {/* Address */}
             <div>
               <h3 className="mb-4 text-lg font-bold text-foreground">
@@ -112,112 +164,79 @@ export function UserDetailsModal({
                   <span className="text-sm font-medium text-foreground">
                     Country
                   </span>
-                  <span className="text-sm text-foreground">{user.country}</span>
+                  <span className="text-sm text-foreground">
+                    {user?.address?.country}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm font-medium text-foreground">
                     State
                   </span>
-                  <span className="text-sm text-foreground">{user.state}</span>
+                  <span className="text-sm text-foreground">
+                    {user?.address?.state}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm font-medium text-foreground">
-                    Province
+                    City
                   </span>
                   <span className="text-sm text-foreground">
-                    {user.province}
+                    {user?.address?.city}
                   </span>
                 </div>
               </div>
             </div>
-
             {/* Documents */}
-            <div>
-              <h3 className="mb-4 text-lg font-bold text-foreground">
-                DOCUMENTS
-              </h3>
-              <div className="space-y-3">
-                <div className="rounded-lg border border-border p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#F5F5F5]">
-                        <span className="text-sm font-bold text-[#204A87]">
-                          📄
-                        </span>
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-foreground">
-                          NID Document 1
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          cac_certificate.pdf • 2.4
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          Uploaded 2024-01-10
-                        </p>
-                      </div>
-                    </div>
-                    <button className="rounded-lg p-2 text-[#204A87] hover:bg-[#204A87]/10">
-                      <Download className="h-5 w-5" />
-                    </button>
-                  </div>
-                </div>
 
-                <div className="rounded-lg border border-border p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#F5F5F5]">
-                        <span className="text-sm font-bold text-[#204A87]">
-                          📄
-                        </span>
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-foreground">
-                          NID Document 2
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          owner_id.pdf • 1.1
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          Uploaded 2024-01-10
-                        </p>
-                      </div>
-                    </div>
-                    <button className="rounded-lg p-2 text-[#204A87] hover:bg-[#204A87]/10">
-                      <Download className="h-5 w-5" />
-                    </button>
-                  </div>
-                </div>
+            {/* test */}
 
-                <div className="rounded-lg border border-border p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#F5F5F5]">
-                        <span className="text-sm font-bold text-[#204A87]">
-                          📄
-                        </span>
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-foreground">
-                          Selfie
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          bank_statement.pdf • 3.8
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          Uploaded 2024-01-11
-                        </p>
+            {user?.userDocuments && (
+              <div className=" space-y-3">
+                <h3 className="mb-4 text-lg font-bold text-foreground">
+                  DOCUMENTS
+                </h3>
+
+                {/* ND License */}
+                {Object.entries(user?.userDocuments).map(
+                  ([name, value], index) => (
+                    <div key={index} className="">
+                      <div className="rounded-lg border border-border p-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#F5F5F5]">
+                              <span className="text-sm font-bold text-[#204A87]">
+                                📄
+                              </span>
+                            </div>
+                            <div>
+                              <p className="text-sm font-medium text-foreground capitalize">
+                                {name}
+                              </p>
+                              <p className="text-xs text-muted-foreground">
+                                {value.split("/").pop()}
+                              </p>
+                              {/* <p className="text-xs text-muted-foreground">
+                                Uploaded 2024-01-10 {value.split("/").pop()}
+                              </p> */}
+                            </div>
+                          </div>
+                          <a
+                            href={getImageUrl(value)}
+                            download
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="cursor-pointer rounded-lg p-2 text-[#204A87] hover:bg-[#204A87]/10 inline-flex items-center justify-center"
+                          >
+                            <Download className="h-5 w-5" />
+                          </a>
+                        </div>
                       </div>
                     </div>
-                    <button className="rounded-lg p-2 text-[#204A87] hover:bg-[#204A87]/10">
-                      <Download className="h-5 w-5" />
-                    </button>
-                  </div>
-                </div>
+                  ),
+                )}
               </div>
-            </div>
+            )}
 
-            {/* Action Buttons */}
             {isApprovalModal ? (
               <div className="flex gap-3">
                 <Button
@@ -260,7 +279,9 @@ export function UserDetailsModal({
       <AlertDialog open={showBanConfirm} onOpenChange={setShowBanConfirm}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure you want to ban this user?</AlertDialogTitle>
+            <AlertDialogTitle>
+              Are you sure you want to ban this user?
+            </AlertDialogTitle>
           </AlertDialogHeader>
           <div className="flex gap-3">
             <AlertDialogCancel>No</AlertDialogCancel>
@@ -315,7 +336,10 @@ export function UserDetailsModal({
       </AlertDialog>
 
       {/* Decline Confirmation Dialog */}
-      <AlertDialog open={showDeclineConfirm} onOpenChange={setShowDeclineConfirm}>
+      <AlertDialog
+        open={showDeclineConfirm}
+        onOpenChange={setShowDeclineConfirm}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
@@ -334,5 +358,5 @@ export function UserDetailsModal({
         </AlertDialogContent>
       </AlertDialog>
     </>
-  )
+  );
 }

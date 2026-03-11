@@ -21,6 +21,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { UserDetailsModal } from "@/components/user-details-modal";
+import { useUsersListQuery } from "@/redux/api/adminApi";
 
 const users = [
   {
@@ -146,14 +147,49 @@ const users = [
 ];
 
 export default function UserListPage() {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [rowsPerPage, setRowsPerPage] = useState(8);
+  const [currentPage, setCurrentPage] = useState(1);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [userType, setUserType] = useState("all");
   const [selectedUser, setSelectedUser] = useState<(typeof users)[0] | null>(
     null,
   );
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [rowsPerPage, setRowsPerPage] = useState(8);
-  const [currentPage, setCurrentPage] = useState(1);
+
+  function cleanQueryParams(obj: Record<string, any>): Record<string, any> {
+    return Object.fromEntries(
+      Object.entries(obj).filter(([, value]) => value != null && value !== ""),
+    );
+  }
+
+  const params = {
+    page: currentPage,
+    limit: rowsPerPage,
+    ...(searchQuery && { searchTerm: searchQuery }),
+    // ...(selectedStatus !== "all" && { status: selectedStatus }),
+    // ...(isMultiple !== "all" && { isMultiBooking: isMultiple }),
+  };
+
+  const { data, isLoading } = useUsersListQuery(cleanQueryParams(params));
+
+  const allUsers = data?.data?.data || [];
+  const pagination = data?.data?.meta;
+  const totalPages = pagination?.totalPage || 1;
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
 
   const filteredUsers = users.filter((user) => {
     const matchesSearch =
@@ -163,7 +199,7 @@ export default function UserListPage() {
     return matchesSearch && matchesType;
   });
 
-  const totalPages = Math.ceil(filteredUsers.length / rowsPerPage);
+  // const totalPages = Math.ceil(filteredUsers.length / rowsPerPage);
   const paginatedUsers = filteredUsers.slice(
     (currentPage - 1) * rowsPerPage,
     currentPage * rowsPerPage,
@@ -173,13 +209,19 @@ export default function UserListPage() {
     <div>
       {/* <Header title="User List" /> */}
 
-
       <div className="space-y-6 p-2">
         <h1 className="text-xl font-bold">User List</h1>
         {/* Search and Filter */}
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="relative flex-1 md:max-w-md">
-            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+            <Search
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
+            />
             <Input
               placeholder="Search..."
               value={searchQuery}
@@ -236,31 +278,31 @@ export default function UserListPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {paginatedUsers.map((user, idx) => (
-                  <TableRow key={idx} className="hover:bg-[#FAFAFA]">
+                {allUsers.map((user) => (
+                  <TableRow key={user?.id} className="hover:bg-[#FAFAFA]">
                     <TableCell className="text-sm text-foreground">
-                      {user.id}
+                      {user?._id}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {user.name}
+                      {user?.fullName}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {user.email}
+                      {user?.email}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {user.type}
+                      {user?.hasActiveSubscription ? "Pro" : "Free"}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {user.raffles}
+                      {user?.raffles}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {user.country}
+                      {user?.address?.country}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {user.earnings}
+                      {user?.earnings}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {user.joinDate}
+                      {user?.createdAt.slice(0,10)}
                     </TableCell>
                     <TableCell className="text-right">
                       <button

@@ -43,8 +43,63 @@ export const adminApi = baseApi.injectEndpoints({
       }),
       // invalidatesTags: [tagTypes.faq],
     }),
+    ///////////Users/////////
+    usersList: build.query<Response, any>({
+      query: (params) => ({
+        url: `/admin/accepted-user-list`,
+        method: "GET",
+        params,
+      }),
+      providesTags: [tagTypes.users],
+    }),
+    usersUnApproveList: build.query<Response, any>({
+      query: (params) => ({
+        url: `/admin/requested-user-list`,
+        method: "GET",
+        params,
+      }),
+      providesTags: [tagTypes.users],
+    }),
 
-   
+    userAccept: build.mutation<Response, any>({
+      query: (id) => ({
+        url: `/admin/accept-user-request/${id}`,
+        method: "PATCH",
+      }),
+      invalidatesTags: [tagTypes.users],
+    }),
+    userReject: build.mutation<Response, any>({
+      query: (id) => ({
+        url: `/admin/delete/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: [tagTypes.users],
+    }),
+    ///////////Raffle/Room//////////
+
+    roomsPendingList: build.query<Response, any>({
+      query: (params) => ({
+        url: `/admin/admin-fetch-pending-rafflet`,
+        method: "GET",
+        params,
+      }),
+      providesTags: [tagTypes.rooms],
+    }),
+    roomApprove: build.mutation<Response, any>({
+      query: (id) => ({
+        url: `/admin/approve-pending-raffle/${id}`,
+        method: "PATCH",
+      }),
+      invalidatesTags: [tagTypes.rooms],
+    }),
+    roomReject: build.mutation<Response, any>({
+      query: (id) => ({
+        url: `/admin/reject-pending-raffle/${id}`,
+        method: "PATCH",
+      }),
+      invalidatesTags: [tagTypes.rooms],
+    }),
+
     // end
   }),
 });
@@ -54,5 +109,14 @@ export const {
   useAddFaqsMutation,
   useUpdateFaqMutation,
   useDeleteFaqMutation,
-  
+
+  ///////Users
+  useUsersListQuery,
+  useUsersUnApproveListQuery,
+  useUserAcceptMutation,
+  useUserRejectMutation,
+  ///Rooms
+  useRoomsPendingListQuery,
+  useRoomApproveMutation,
+  useRoomRejectMutation,
 } = adminApi;
