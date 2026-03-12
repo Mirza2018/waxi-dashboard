@@ -26,8 +26,19 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { ChevronDown, Search } from "lucide-react";
-import { useRoomsPendingListQuery } from "@/redux/api/adminApi";
+import {
+  useRoomApproveMutation,
+  useRoomRejectMutation,
+  useRoomsPendingListQuery,
+} from "@/redux/api/adminApi";
+import { toast } from "sonner";
 
 const pendingRaffles = [
   {
@@ -153,6 +164,9 @@ const pendingRaffles = [
 ];
 
 export default function RaffleApprovalPage() {
+  const [raffleApprove] = useRoomApproveMutation();
+  const [raffleReject] = useRoomRejectMutation();
+
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(8);
@@ -176,21 +190,73 @@ export default function RaffleApprovalPage() {
     cleanQueryParams(params),
   );
 
-  const allRooms = data?.data?.data || [];
+  const allRooms = data?.data?.raffles || [];
   const pagination = data?.data?.meta;
   const totalPages = pagination?.totalPage || 1;
 
   const [confirmAction, setConfirmAction] = useState<{
     type: "accept" | "decline" | null;
-    raffleId: number | null;
+    raffleId: number| string | null;
   }>({ type: null, raffleId: null });
 
-  const handleAccept = () => {
-    setConfirmAction({ type: null, raffleId: null });
+
+  
+  const handleAccept = async () => {
+    const toastId = toast.loading("Accepting...");
+
+    // Perform the accept action here
+    try {
+      const res = await raffleApprove(confirmAction?.raffleId).unwrap();
+      console.log();
+      toast.success(res?.message || "Raffles are approved successfully", {
+        id: toastId,
+        duration: 2000,
+      });
+    } catch (error) {
+      toast.error(
+        error?.data?.message ||
+          error?.data?.err?.message ||
+          "Something went wrong",
+        {
+          id: toastId,
+          duration: 2000,
+        },
+      );
+    } finally {
+      setConfirmAction({ type: null, raffleId: null });
+      // toast.dismiss(toastId);
+    }
   };
 
-  const handleDecline = () => {
-    setConfirmAction({ type: null, raffleId: null });
+  const handleDecline = async () => {
+    const toastId = toast.loading("Declining...");
+
+    // Perform the accept action here
+    try {
+      const res = await raffleReject(confirmAction?.raffleId).unwrap();
+      console.log();
+      toast.success(
+        res?.message ||
+          "Raffles are declined successfully",
+        {
+          id: toastId,
+          duration: 2000,
+        },
+      );
+    } catch (error) {
+      toast.error(
+        error?.data?.message ||
+          error?.data?.err?.message ||
+          "Something went wrong",
+        {
+          id: toastId,
+          duration: 2000,
+        },
+      );
+    } finally {
+      setConfirmAction({ type: null, raffleId: null });
+      // toast.dismiss(toastId);
+    }
   };
 
   return (
@@ -287,25 +353,27 @@ export default function RaffleApprovalPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {pendingRaffles.map((raffle, idx) => (
-                  <TableRow key={idx} className="hover:bg-[#FAFAFA]">
+                {allRooms.map((raffle) => (
+                  <TableRow key={raffle?._id} className="hover:bg-[#FAFAFA]">
                     <TableCell className="text-sm text-foreground">
-                      {raffle.id}
+                      {raffle?._id}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {raffle.prize}
+                      {raffle?.fixedPrizeAmount
+                        ? "$" + raffle?.fixedPrizeAmount
+                        : "N/A"}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {raffle.type}
+                      {raffle?.prizeType}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {raffle.createdBy}
+                      {raffle?.creatorId?.fullName}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {raffle.entryFee}
+                      {raffle?.entryFee ? "$" + raffle?.entryFee : "N/A"}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {raffle.drawDates}
+                      {raffle?.roomStartSchedule.slice(0, 10)}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
                       {raffle.minParticipants}
@@ -319,7 +387,7 @@ export default function RaffleApprovalPage() {
                           onClick={() =>
                             setConfirmAction({
                               type: "accept",
-                              raffleId: raffle.id,
+                              raffleId: raffle?._id,
                             })
                           }
                           className="bg-[#22C55E] text-white hover:bg-[#22C55E]/90"
@@ -330,7 +398,7 @@ export default function RaffleApprovalPage() {
                           onClick={() =>
                             setConfirmAction({
                               type: "decline",
-                              raffleId: raffle.id,
+                              raffleId: raffle?._id,
                             })
                           }
                           className="bg-[#F64A56] text-white hover:bg-[#F64A56]/90"
@@ -348,50 +416,64 @@ export default function RaffleApprovalPage() {
       </div>
 
       {/* Accept Confirmation Dialog */}
-      <AlertDialog
+      <Dialog
         open={confirmAction.type === "accept"}
-        onOpenChange={() => setConfirmAction({ type: null, raffleId: null })}
+        onOpenChange={(open) => {
+          if (!open) setConfirmAction({ type: null, raffleId: null });
+        }}
       >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Are you sure to Accept this Draw?
-            </AlertDialogTitle>
-          </AlertDialogHeader>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Are you sure to Accept this Draw?</DialogTitle>
+          </DialogHeader>
+
           <div className="flex gap-3">
-            <AlertDialogCancel>No</AlertDialogCancel>
-            <AlertDialogAction
+            <button
+              onClick={() => setConfirmAction({ type: null, raffleId: null })}
+              className="px-4 py-2 border rounded"
+            >
+              No
+            </button>
+
+            <button
               onClick={handleAccept}
-              className="bg-[#22C55E] text-white hover:bg-[#22C55E]/90"
+              className="bg-[#22C55E] text-white px-4 py-2 rounded hover:bg-[#22C55E]/90"
             >
               Yes
-            </AlertDialogAction>
+            </button>
           </div>
-        </AlertDialogContent>
-      </AlertDialog>
+        </DialogContent>
+      </Dialog>
 
       {/* Decline Confirmation Dialog */}
-      <AlertDialog
+      <Dialog
         open={confirmAction.type === "decline"}
-        onOpenChange={() => setConfirmAction({ type: null, raffleId: null })}
+        onOpenChange={(open) => {
+          if (!open) setConfirmAction({ type: null, raffleId: null });
+        }}
       >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Are you sure to Decline this Draw?
-            </AlertDialogTitle>
-          </AlertDialogHeader>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Are you sure to Decline this Draw?</DialogTitle>
+          </DialogHeader>
+
           <div className="flex gap-3">
-            <AlertDialogCancel>No</AlertDialogCancel>
-            <AlertDialogAction
+            <button
+              onClick={() => setConfirmAction({ type: null, raffleId: null })}
+              className="px-4 py-2 border rounded"
+            >
+              No
+            </button>
+
+            <button
               onClick={handleDecline}
-              className="bg-[#F64A56] text-white hover:bg-[#F64A56]/90"
+              className="bg-[#F64A56] text-white px-4 py-2 rounded hover:bg-[#F64A56]/90"
             >
               Yes
-            </AlertDialogAction>
+            </button>
           </div>
-        </AlertDialogContent>
-      </AlertDialog>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

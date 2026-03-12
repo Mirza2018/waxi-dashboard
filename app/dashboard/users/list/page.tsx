@@ -173,7 +173,7 @@ export default function UserListPage() {
 
   const { data, isLoading } = useUsersListQuery(cleanQueryParams(params));
 
-  const allUsers = data?.data?.data || [];
+  const allUsers = data?.data?.users || [];
   const pagination = data?.data?.meta;
   const totalPages = pagination?.totalPage || 1;
 

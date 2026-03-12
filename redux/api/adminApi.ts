@@ -79,7 +79,7 @@ export const adminApi = baseApi.injectEndpoints({
 
     roomsPendingList: build.query<Response, any>({
       query: (params) => ({
-        url: `/admin/admin-fetch-pending-rafflet`,
+        url: `/admin/admin-fetch-pending-raffle`,
         method: "GET",
         params,
       }),
@@ -100,6 +100,15 @@ export const adminApi = baseApi.injectEndpoints({
       invalidatesTags: [tagTypes.rooms],
     }),
 
+    roomsSystemList: build.query<Response, any>({
+      query: (params) => ({
+        url: `/admin/admin-fetch-system-raffle-with-details`,
+        method: "GET",
+        params,
+      }),
+      providesTags: [tagTypes.rooms],
+    }),
+
     // end
   }),
 });
@@ -117,6 +126,7 @@ export const {
   useUserRejectMutation,
   ///Rooms
   useRoomsPendingListQuery,
+  useRoomsSystemListQuery,
   useRoomApproveMutation,
   useRoomRejectMutation,
 } = adminApi;

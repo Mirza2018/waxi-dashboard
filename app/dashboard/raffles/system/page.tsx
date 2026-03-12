@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ChevronDown, Search } from "lucide-react";
 import { useState } from "react";
+import { useRoomsSystemListQuery } from "@/redux/api/adminApi";
 
 const raffles = [
   {
@@ -135,7 +136,29 @@ const raffles = [
 export default function SystemRafflesPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(8);
   const [userType, setUserType] = useState("all");
+
+  function cleanQueryParams(obj: Record<string, any>): Record<string, any> {
+    return Object.fromEntries(
+      Object.entries(obj).filter(([, value]) => value != null && value !== ""),
+    );
+  }
+
+  const params = {
+    page: currentPage,
+    limit: rowsPerPage,
+    ...(searchQuery && { searchTerm: searchQuery }),
+    // ...(selectedStatus !== "all" && { status: selectedStatus }),
+    // ...(isMultiple !== "all" && { isMultiBooking: isMultiple }),
+  };
+
+  const { data, isLoading } = useRoomsSystemListQuery(cleanQueryParams(params));
+
+  const allRooms = data?.data?.raffles || [];
+  const pagination = data?.data?.meta;
+  const totalPages = pagination?.totalPage || 1;
+
   return (
     <div>
       <div className="space-y-6 p-2">
@@ -205,19 +228,19 @@ export default function SystemRafflesPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {raffles.map((raffle, idx) => (
-                  <TableRow key={idx} className="hover:bg-[#FAFAFA]">
+                {allRooms.map((raffle) => (
+                  <TableRow key={raffle?._id} className="hover:bg-[#FAFAFA]">
                     <TableCell className="text-sm text-foreground">
-                      {raffle.id}
+                      {raffle?._id}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {raffle.prize}
+                      { raffle?.fixedPrizeAmount ? "$" + raffle?.fixedPrizeAmount : "N/A" }
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {raffle.drawDates}
+                      {raffle?.roomStartSchedule}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {raffle.entryFee}
+                      {raffle?.entryFee ? "$" + raffle?.entryFee : "N/A"}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
                       {raffle.participants}
@@ -234,7 +257,7 @@ export default function SystemRafflesPage() {
                                 : "bg-[#8B5CF6]/10 text-[#8B5CF6]"
                         }`}
                       >
-                        {raffle.status}
+                        {raffle?.status}
                       </span>
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
