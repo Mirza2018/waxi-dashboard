@@ -61,6 +61,13 @@ export const adminApi = baseApi.injectEndpoints({
       providesTags: [tagTypes.users],
     }),
 
+    userBlockUnBlock: build.mutation<Response, any>({
+      query: (id) => ({
+        url: `/admin/block/${id}`,
+        method: "PATCH",
+      }),
+      invalidatesTags: [tagTypes.users],
+    }),
     userAccept: build.mutation<Response, any>({
       query: (id) => ({
         url: `/admin/accept-user-request/${id}`,
@@ -108,6 +115,52 @@ export const adminApi = baseApi.injectEndpoints({
       }),
       providesTags: [tagTypes.rooms],
     }),
+    roomsCommunityList: build.query<Response, any>({
+      query: (params) => ({
+        url: `/admin/admin-fetch-community-raffle-with-details`,
+        method: "GET",
+        params,
+      }),
+      providesTags: [tagTypes.rooms],
+    }),
+
+    //////////// Earnings////////////////
+    earningsList: build.query<Response, any>({
+      query: (data) => ({
+        url: `/transaction/admin-earning/${data.type}`,
+        method: "GET",
+        params: data.params,
+      }),
+      // providesTags: [tagTypes.rooms],
+    }),
+    /////Subscriptions
+
+    subscriptionList: build.query<Response, any>({
+      query: (params) => ({
+        url: `/transaction/subscription-plan`,
+        method: "GET",
+        params,
+      }),
+      providesTags: [tagTypes.subscription],
+    }),
+
+    subscriptionUpdate: build.mutation<Response, any>({
+      query: (body) => ({
+        url: `/transaction/upsert-subscription`,
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: [tagTypes.subscription],
+    }),
+    ////Overview
+    subscriptionList: build.query<Response, any>({
+      query: (params) => ({
+        url: `/transaction/subscription-plan`,
+        method: "GET",
+        params,
+      }),
+      providesTags: [tagTypes.subscription],
+    }),
 
     // end
   }),
@@ -124,9 +177,16 @@ export const {
   useUsersUnApproveListQuery,
   useUserAcceptMutation,
   useUserRejectMutation,
+  useUserBlockUnBlockMutation,
   ///Rooms
   useRoomsPendingListQuery,
   useRoomsSystemListQuery,
+  useRoomsCommunityListQuery,
   useRoomApproveMutation,
   useRoomRejectMutation,
+  //Earning list
+  useEarningsListQuery,
+  //Subscriptions
+  useSubscriptionListQuery,
+  useSubscriptionUpdateMutation,
 } = adminApi;

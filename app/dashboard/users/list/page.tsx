@@ -167,7 +167,7 @@ export default function UserListPage() {
     page: currentPage,
     limit: rowsPerPage,
     ...(searchQuery && { searchTerm: searchQuery }),
-    // ...(selectedStatus !== "all" && { status: selectedStatus }),
+    ...(userType !== "all" && { hasActiveSubscription: userType }),
     // ...(isMultiple !== "all" && { isMultiBooking: isMultiple }),
   };
 
@@ -246,10 +246,10 @@ export default function UserListPage() {
               <DropdownMenuItem onClick={() => setUserType("all")}>
                 All Users
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setUserType("Free")}>
+              <DropdownMenuItem onClick={() => setUserType("false")}>
                 Free
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setUserType("Pro")}>
+              <DropdownMenuItem onClick={() => setUserType("true")}>
                 Pro
               </DropdownMenuItem>
             </DropdownMenuContent>

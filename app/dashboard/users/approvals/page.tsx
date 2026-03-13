@@ -383,15 +383,9 @@ export default function UsersApprovalsPage() {
 
   const { data, isLoading } = useUsersUnApproveListQuery(cleanQueryParams(params));
 
-  const allUsers = data?.data?.admins || [];
+  const allUsers = data?.data?.users || [];
   const pagination = data?.data?.meta;
   const totalPages = pagination?.totalPage || 1;
-
-
-
-
-
-
 
 
 

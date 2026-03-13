@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ChevronDown, Search } from "lucide-react";
 import { useState } from "react";
+import { useRoomsCommunityListQuery } from "@/redux/api/adminApi";
 
 const raffles = [
   {
@@ -145,9 +146,31 @@ const raffles = [
 ];
 
 export default function CommunityRafflesPage() {
-    const [searchQuery, setSearchQuery] = useState("");
-    const [currentPage, setCurrentPage] = useState(1);
-    const [userType, setUserType] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(8);
+  const [userType, setUserType] = useState("all");
+  function cleanQueryParams(obj: Record<string, any>): Record<string, any> {
+    return Object.fromEntries(
+      Object.entries(obj).filter(([, value]) => value != null && value !== ""),
+    );
+  }
+
+  const params = {
+    page: currentPage,
+    limit: rowsPerPage,
+    ...(searchQuery && { searchTerm: searchQuery }),
+    ...(userType !== "all" && { filter: userType }),
+    // ...(isMultiple !== "all" && { isMultiBooking: isMultiple }),
+  };
+
+  const { data, isLoading } = useRoomsCommunityListQuery(
+    cleanQueryParams(params),
+  );
+
+  const allRooms = data?.data?.raffles || [];
+  const pagination = data?.data?.meta;
+  const totalPages = pagination?.totalPage || 1;
   return (
     <div>
       <div className="space-y-6 p-2">
@@ -173,7 +196,7 @@ export default function CommunityRafflesPage() {
                 variant="outline"
                 className="border-[#204A87] text-[#204A87] hover:bg-[#204A87]/5 bg-transparent"
               >
-                Status
+                 {userType}
                 <ChevronDown className="ml-2 h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -181,13 +204,13 @@ export default function CommunityRafflesPage() {
               <DropdownMenuItem onClick={() => setUserType("all")}>
                 All
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setUserType("Active")}>
+              <DropdownMenuItem onClick={() => setUserType("active")}>
                 Active
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setUserType("Completed")}>
+              <DropdownMenuItem onClick={() => setUserType("completed")}>
                 Completed
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setUserType("Pending")}>
+              <DropdownMenuItem onClick={() => setUserType("pending")}>
                 Pending
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -218,19 +241,21 @@ export default function CommunityRafflesPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {raffles.map((raffle, idx) => (
-                  <TableRow key={idx} className="hover:bg-[#FAFAFA]">
+                {allRooms.map((raffle) => (
+                  <TableRow key={raffle?._id} className="hover:bg-[#FAFAFA]">
                     <TableCell className="text-sm text-foreground">
-                      {raffle.id}
+                      {raffle?._id}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {raffle.prize}
+                      {raffle?.fixedPrizeAmount
+                        ? "$" + raffle?.fixedPrizeAmount
+                        : "N/A"}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {raffle.createdBy}
+                      {raffle?.creatorId?.fullName}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {raffle.entryFee}
+                      {raffle?.entryFee ? "$" + raffle?.entryFee : "N/A"}
                     </TableCell>
                     <TableCell>
                       <span
@@ -244,17 +269,19 @@ export default function CommunityRafflesPage() {
                                 : "bg-[#8B5CF6]/10 text-[#8B5CF6]"
                         }`}
                       >
-                        {raffle.status}
+                        {raffle?.status}
                       </span>
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {raffle.drawDates}
+                      {raffle?.roomStartSchedule.slice(0, 10)}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
                       {raffle.participants}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {raffle.winner}
+                      {raffle?.winners
+                        .map((winner) => winner?.fullName)
+                        .join(", ") || "N/A"}
                     </TableCell>
                   </TableRow>
                 ))}

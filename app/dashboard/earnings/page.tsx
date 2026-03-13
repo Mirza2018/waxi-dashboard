@@ -18,9 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ChevronDown, Search } from "lucide-react";
-
-
-
+import { useEarningsListQuery } from "@/redux/api/adminApi";
 
 const transactionData = [
   {
@@ -66,10 +64,30 @@ const transactionData = [
 ];
 const COLORS = ["#204A87", "#8B5CF6", "#2563EB", "#F59E0B"];
 export default function EarningsPage() {
-      const [searchQuery, setSearchQuery] = useState("");
-      const [currentPage, setCurrentPage] = useState(1);
-      const [userType, setUserType] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(8);
+  const [type, setType] = useState("subscription");
+  function cleanQueryParams(obj: Record<string, any>): Record<string, any> {
+    return Object.fromEntries(
+      Object.entries(obj).filter(([, value]) => value != null && value !== ""),
+    );
+  }
 
+  const params = {
+    page: currentPage,
+    limit: rowsPerPage,
+    ...(searchQuery && { searchTerm: searchQuery }),
+    // ...(isMultiple !== "all" && { isMultiBooking: isMultiple }),
+  };
+
+  const { data, isLoading } = useEarningsListQuery(
+    cleanQueryParams({ params: params, type: type }),
+  );
+
+  const allEarnings = data?.data?.result || [];
+  const pagination = data?.data?.meta;
+  const totalPages = pagination?.totalPage || 1;
 
   return (
     <div>
@@ -94,20 +112,20 @@ export default function EarningsPage() {
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
-                className="border-[#204A87] text-[#204A87] hover:bg-[#204A87]/5 bg-transparent"
+                className="border-[#204A87] text-[#204A87] hover:bg-[#204A87]/5 bg-transparent capitalize"
               >
-                Status
+                {type}
                 <ChevronDown className="ml-2 h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => setUserType("all")}>
+              {/* <DropdownMenuItem onClick={() => setType("all")}>
                 All
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setUserType("Subscription")}>
+              </DropdownMenuItem> */}
+              <DropdownMenuItem onClick={() => setType("subscription")}>
                 Subscription
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setUserType("Commission")}>
+              <DropdownMenuItem onClick={() => setType("commission")}>
                 Commission
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -136,32 +154,29 @@ export default function EarningsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {transactionData.map((transaction) => (
-                  <TableRow key={transaction.id} className="hover:bg-[#FAFAFA]">
+                {allEarnings?.map((transaction) => (
+                  <TableRow
+                    key={transaction?._id}
+                    className="hover:bg-[#FAFAFA]"
+                  >
                     <TableCell className="text-sm text-foreground">
-                      {transaction.id}
+                      {transaction?._id}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {transaction.userName}
+                      {transaction?.userId?.fullName}
                     </TableCell>
-                    <TableCell
-                      className={`text-sm font-medium ${
-                        transaction.amount.startsWith("+")
-                          ? "text-[#22C55E]"
-                          : "text-destructive"
-                      }`}
-                    >
-                      {transaction.amount}
+                    <TableCell className={`text-sm font-medium `}>
+                      {transaction.amount ? "$" + transaction.amount : 0}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {transaction.type}
+                      {transaction?.type}
                     </TableCell>
 
                     <TableCell className="text-sm text-foreground">
                       TNX011010228
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      11/11/25
+                      {transaction?.createdAt?.slice(0, 10)}
                     </TableCell>
                     {/* <TableCell>
                       <span

@@ -31,6 +31,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { UserDetailsModal } from "@/components/user-details-modal";
+import { useUsersUnApproveListQuery } from "@/redux/api/adminApi";
 
 const userOverviewData = [
   { month: "Jan", users: 600 },
@@ -209,6 +210,27 @@ export default function OverviewPage() {
       </div>
     </Card>
   );
+  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  function cleanQueryParams(obj: Record<string, any>): Record<string, any> {
+    return Object.fromEntries(
+      Object.entries(obj).filter(([, value]) => value != null && value !== ""),
+    );
+  }
+
+  const params = {
+    page: currentPage,
+    limit: rowsPerPage,
+  };
+
+  const { data, isLoading } = useUsersUnApproveListQuery(
+    cleanQueryParams(params),
+  );
+
+  const allUsers = data?.data?.users || [];
+  const pagination = data?.data?.meta;
+  const totalPages = pagination?.totalPage || 1;
 
   return (
     <div className="space-y-6">
@@ -304,49 +326,51 @@ export default function OverviewPage() {
           User Approvals
         </h2>
         <div className="rounded-lg border border-border bg-white shadow-sm">
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow className="border-border hover:bg-transparent">
-                  <TableHead className="text-foreground">ID</TableHead>
-                  <TableHead className="text-foreground">Full Name</TableHead>
-                  <TableHead className="text-foreground">Email</TableHead>
-                  <TableHead className="text-foreground">Country</TableHead>
-                  <TableHead className="text-right text-foreground">
-                    Action
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {approvals.map((approval) => (
-                  <TableRow key={approval.id} className="hover:bg-[#FAFAFA]">
-                    <TableCell className="text-sm text-foreground">
-                      {approval.id}
-                    </TableCell>
-                    <TableCell className="text-sm text-foreground">
-                      {approval.name}
-                    </TableCell>
-                    <TableCell className="text-sm text-foreground">
-                      {approval.email}
-                    </TableCell>
-                    <TableCell className="text-sm text-foreground">
-                      {approval.country}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <button
-                        onClick={() => {
-                          setSelectedUser(approval);
-                          setIsModalOpen(true);
-                        }}
-                        className="rounded-lg p-2 text-[#204A87] hover:bg-[#204A87]/10"
-                      >
-                        <Eye className="h-5 w-5" />
-                      </button>
-                    </TableCell>
+          <div className="rounded-lg border border-border bg-white shadow-sm">
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow className="border-border hover:bg-transparent">
+                    <TableHead className="text-foreground">ID</TableHead>
+                    <TableHead className="text-foreground">Full Name</TableHead>
+                    <TableHead className="text-foreground">Email</TableHead>
+                    <TableHead className="text-foreground">Country</TableHead>
+                    <TableHead className="text-right text-foreground">
+                      Action
+                    </TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {allUsers.map((approval) => (
+                    <TableRow key={approval._id} className="hover:bg-[#FAFAFA]">
+                      <TableCell className="text-sm text-foreground">
+                        {approval?._id}
+                      </TableCell>
+                      <TableCell className="text-sm text-foreground">
+                        {approval?.fullName}
+                      </TableCell>
+                      <TableCell className="text-sm text-foreground">
+                        {approval?.email}
+                      </TableCell>
+                      <TableCell className="text-sm text-foreground">
+                        {approval?.address?.country || "N/A"}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <button
+                          onClick={() => {
+                            setSelectedUser(approval);
+                            setIsModalOpen(true);
+                          }}
+                          className="rounded-lg p-2 text-[#204A87] hover:bg-[#204A87]/10"
+                        >
+                          <Eye className="h-5 w-5" />
+                        </button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           </div>
         </div>
       </Card>

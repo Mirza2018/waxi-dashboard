@@ -48,6 +48,7 @@ const navItems: NavItem[] = [
     ],
   },
   { label: "Earnings", href: "/dashboard/earnings", icon: TrendingUp },
+  { label: "Subscription", href: "/dashboard/subscription", icon: TrendingUp },
   { label: "Profile Settings", href: "/dashboard/settings", icon: Settings },
 ];
 

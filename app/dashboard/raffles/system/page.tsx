@@ -149,12 +149,12 @@ export default function SystemRafflesPage() {
     page: currentPage,
     limit: rowsPerPage,
     ...(searchQuery && { searchTerm: searchQuery }),
-    // ...(selectedStatus !== "all" && { status: selectedStatus }),
+    ...(userType !== "all" && { filter: userType }),
     // ...(isMultiple !== "all" && { isMultiBooking: isMultiple }),
   };
 
   const { data, isLoading } = useRoomsSystemListQuery(cleanQueryParams(params));
-
+ 
   const allRooms = data?.data?.raffles || [];
   const pagination = data?.data?.meta;
   const totalPages = pagination?.totalPage || 1;
@@ -165,7 +165,7 @@ export default function SystemRafflesPage() {
         <h1 className="text-xl font-bold">System Raffles</h1>
         {/* Search and Filter */}
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="relative flex-1 md:max-w-md">
+          {/* <div className="relative flex-1 md:max-w-md">
             <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Search..."
@@ -176,7 +176,7 @@ export default function SystemRafflesPage() {
               }}
               className="pl-10"
             />
-          </div>
+          </div> */}
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -192,13 +192,13 @@ export default function SystemRafflesPage() {
               <DropdownMenuItem onClick={() => setUserType("all")}>
                 All
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setUserType("Active")}>
+              <DropdownMenuItem onClick={() => setUserType("complete")}>
                 Active
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setUserType("Completed")}>
+              <DropdownMenuItem onClick={() => setUserType("pending")}>
                 Completed
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setUserType("Pending")}>
+              <DropdownMenuItem onClick={() => setUserType("active")}>
                 Pending
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -234,10 +234,12 @@ export default function SystemRafflesPage() {
                       {raffle?._id}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      { raffle?.fixedPrizeAmount ? "$" + raffle?.fixedPrizeAmount : "N/A" }
+                      {raffle?.fixedPrizeAmount
+                        ? "$" + raffle?.fixedPrizeAmount
+                        : "N/A"}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {raffle?.roomStartSchedule}
+                      {raffle?.roomStartSchedule.slice(0, 10)}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
                       {raffle?.entryFee ? "$" + raffle?.entryFee : "N/A"}

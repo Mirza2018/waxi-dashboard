@@ -170,7 +170,7 @@ export default function RaffleApprovalPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(8);
-  const [userType, setUserType] = useState("all");
+  const [priceType, setPriceType] = useState("all");
 
   function cleanQueryParams(obj: Record<string, any>): Record<string, any> {
     return Object.fromEntries(
@@ -182,7 +182,7 @@ export default function RaffleApprovalPage() {
     page: currentPage,
     limit: rowsPerPage,
     ...(searchQuery && { searchTerm: searchQuery }),
-    // ...(selectedStatus !== "all" && { status: selectedStatus }),
+    ...(priceType !== "all" && { filter: priceType }),
     // ...(isMultiple !== "all" && { isMultiBooking: isMultiple }),
   };
 
@@ -197,7 +197,7 @@ export default function RaffleApprovalPage() {
   const [confirmAction, setConfirmAction] = useState<{
     type: "accept" | "decline" | null;
     raffleId: number| string | null;
-  }>({ type: null, raffleId: null });
+  }>({ type: null, raffleId: null }); 
 
 
   
@@ -285,7 +285,7 @@ export default function RaffleApprovalPage() {
             />
           </div>
           <div className="flex gap-4">
-            <DropdownMenu>
+            {/* <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="outline"
@@ -306,25 +306,25 @@ export default function RaffleApprovalPage() {
                   Pro
                 </DropdownMenuItem>
               </DropdownMenuContent>
-            </DropdownMenu>
+            </DropdownMenu> */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="outline"
-                  className="border-[#204A87] text-[#204A87] hover:bg-[#204A87]/5 bg-transparent"
+                  className="border-[#204A87] text-[#204A87] hover:bg-[#204A87]/5 bg-transparent capitalize"
                 >
-                  Types
+                  {priceType === "all" ? "Status" : priceType}
                   <ChevronDown className="ml-2 h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setUserType("all")}>
-                  All Users
+                <DropdownMenuItem onClick={() => setPriceType("all")}>
+                  All
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setUserType("Cash")}>
+                <DropdownMenuItem onClick={() => setPriceType("cash")}>
                   Cash
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setUserType("Goods")}>
+                <DropdownMenuItem onClick={() => setPriceType("goods")}>
                   Goods
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -343,12 +343,12 @@ export default function RaffleApprovalPage() {
                   <TableHead className="text-foreground">Created By</TableHead>
                   <TableHead className="text-foreground">Entry Fee</TableHead>
                   <TableHead className="text-foreground">Draw Dates</TableHead>
-                  <TableHead className="text-foreground">
+                  {/* <TableHead className="text-foreground">
                     Min Participants
                   </TableHead>
                   <TableHead className="text-foreground">
                     Max Participants
-                  </TableHead>
+                  </TableHead> */}
                   <TableHead className="text-foreground">Action</TableHead>
                 </TableRow>
               </TableHeader>
@@ -375,12 +375,12 @@ export default function RaffleApprovalPage() {
                     <TableCell className="text-sm text-foreground">
                       {raffle?.roomStartSchedule.slice(0, 10)}
                     </TableCell>
-                    <TableCell className="text-sm text-foreground">
+                    {/* <TableCell className="text-sm text-foreground">
                       {raffle.minParticipants}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
                       {raffle.maxParticipants}
-                    </TableCell>
+                    </TableCell> */}
                     <TableCell>
                       <div className="flex gap-2">
                         <Button

@@ -23,6 +23,7 @@ import { getImageUrl } from "@/redux/getBaseUrl";
 import { toast } from "sonner";
 import {
   useUserAcceptMutation,
+  useUserBlockUnBlockMutation,
   useUserRejectMutation,
 } from "@/redux/api/adminApi";
 
@@ -56,18 +57,59 @@ export function UserDetailsModal({
   const [showUnbanConfirm, setShowUnbanConfirm] = useState(false);
   const [showAcceptConfirm, setShowAcceptConfirm] = useState(false);
   const [showDeclineConfirm, setShowDeclineConfirm] = useState(false);
-  const [isBanned, setIsBanned] = useState(user.isBanned || false);
+  const [isBanned, setIsBanned] = useState(user?.isBlocked || false);
   const [userAccept] = useUserAcceptMutation();
   const [userReject] = useUserRejectMutation();
+  const [userBlockUnBlock] = useUserBlockUnBlockMutation();
 
-  const handleBan = () => {
-    setIsBanned(true);
-    setShowBanConfirm(false);
+  const handleBan = async () => {
+    const toastId = toast.loading("Please wait...");
+    try {
+      const res = await userBlockUnBlock(user?._id).unwrap();
+      console.log();
+      toast.success(res?.message || "User Ban successfully", {
+        id: toastId,
+        duration: 2000,
+      });
+    } catch (error) {
+      toast.error(
+        error?.data?.message ||
+          error?.data?.err?.message ||
+          "An error occurred during user ban",
+        {
+          id: toastId,
+          duration: 2000,
+        },
+      );
+    } finally {
+      setIsBanned(true);
+      setShowBanConfirm(false);
+    }
   };
 
-  const handleUnban = () => {
-    setIsBanned(false);
-    setShowUnbanConfirm(false);
+  const handleUnban =async () => {
+    const toastId = toast.loading("Please wait...");
+    try {
+      const res = await userBlockUnBlock(user?._id).unwrap();
+      console.log();
+      toast.success(res?.message || "User Unban successfully", {
+        id: toastId,
+        duration: 2000,
+      });
+    } catch (error) {
+      toast.error(
+        error?.data?.message ||
+          error?.data?.err?.message ||
+          "An error occurred during user unban",
+        {
+          id: toastId,
+          duration: 2000,
+        },
+      );
+    } finally {
+      setIsBanned(false);
+      setShowUnbanConfirm(false);
+    }
   };
 
   const handleAccept = async () => {
@@ -82,7 +124,7 @@ export function UserDetailsModal({
     } catch (error) {
       toast.error(
         error?.data?.message ||
-          error?.error ||
+          error?.data?.err?.message ||
           "An error occurred during user approval",
         {
           id: toastId,
@@ -107,7 +149,7 @@ export function UserDetailsModal({
     } catch (error) {
       toast.error(
         error?.data?.message ||
-          error?.error ||
+          error?.data?.err?.message ||
           "An error occurred during user rejection",
         {
           id: toastId,
@@ -165,7 +207,7 @@ export function UserDetailsModal({
                     Country
                   </span>
                   <span className="text-sm text-foreground">
-                    {user?.address?.country}
+                    {user?.address?.country || "N/A"}
                   </span>
                 </div>
                 <div className="flex justify-between">
@@ -173,7 +215,7 @@ export function UserDetailsModal({
                     State
                   </span>
                   <span className="text-sm text-foreground">
-                    {user?.address?.state}
+                    {user?.address?.state || "N/A"}
                   </span>
                 </div>
                 <div className="flex justify-between">
@@ -181,7 +223,7 @@ export function UserDetailsModal({
                     City
                   </span>
                   <span className="text-sm text-foreground">
-                    {user?.address?.city}
+                    {user?.address?.city || "N/A"}
                   </span>
                 </div>
               </div>
@@ -276,87 +318,106 @@ export function UserDetailsModal({
       </Dialog>
 
       {/* Ban Confirmation Dialog */}
-      <AlertDialog open={showBanConfirm} onOpenChange={setShowBanConfirm}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Are you sure you want to ban this user?
-            </AlertDialogTitle>
-          </AlertDialogHeader>
-          <div className="flex gap-3">
-            <AlertDialogCancel>No</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleBan}
-              className="bg-[#F64A56] text-white hover:bg-[#F64A56]/90"
-            >
-              Yes
-            </AlertDialogAction>
-          </div>
-        </AlertDialogContent>
-      </AlertDialog>
+      <Dialog open={showBanConfirm} onOpenChange={setShowBanConfirm}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Are you sure you want to ban this user?</DialogTitle>
+          </DialogHeader>
 
-      {/* Unban Confirmation Dialog */}
-      <AlertDialog open={showUnbanConfirm} onOpenChange={setShowUnbanConfirm}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Are you sure you want to unban this user?
-            </AlertDialogTitle>
-          </AlertDialogHeader>
           <div className="flex gap-3">
-            <AlertDialogCancel>No</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleUnban}
-              className="bg-[#22C55E] text-white hover:bg-[#22C55E]/90"
+            <button
+              onClick={() => setShowBanConfirm(false)}
+              className="px-4 py-2 border rounded"
+            >
+              No
+            </button>
+
+            <button
+              onClick={handleBan}
+              className="bg-[#F64A56] text-white px-4 py-2 rounded hover:bg-[#F64A56]/90"
             >
               Yes
-            </AlertDialogAction>
+            </button>
           </div>
-        </AlertDialogContent>
-      </AlertDialog>
+        </DialogContent>
+      </Dialog>
+      {/* Unban Confirmation Dialog */}
+      <Dialog open={showUnbanConfirm} onOpenChange={setShowUnbanConfirm}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Are you sure you want to unban this user?</DialogTitle>
+          </DialogHeader>
+
+          <div className="flex gap-3">
+            <button
+              onClick={() => setShowUnbanConfirm(false)}
+              className="px-4 py-2 border rounded"
+            >
+              No
+            </button>
+
+            <button
+              onClick={() => {
+                handleUnban();
+                setShowUnbanConfirm(false);
+              }}
+              className="bg-[#22C55E] text-white px-4 py-2 rounded hover:bg-[#22C55E]/90"
+            >
+              Yes
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Accept Confirmation Dialog */}
-      <AlertDialog open={showAcceptConfirm} onOpenChange={setShowAcceptConfirm}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Are you sure to Accept this user?
-            </AlertDialogTitle>
-          </AlertDialogHeader>
+      <Dialog open={showAcceptConfirm} onOpenChange={setShowAcceptConfirm}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Are you sure to Accept this user?</DialogTitle>
+          </DialogHeader>
+
           <div className="flex gap-3">
-            <AlertDialogCancel>No</AlertDialogCancel>
-            <AlertDialogAction
+            <button
+              onClick={() => setShowAcceptConfirm(false)}
+              className="px-4 py-2 border rounded"
+            >
+              No
+            </button>
+
+            <button
               onClick={handleAccept}
-              className="bg-[#22C55E] text-white hover:bg-[#22C55E]/90"
+              className="bg-[#22C55E] text-white px-4 py-2 rounded hover:bg-[#22C55E]/90"
             >
               Yes
-            </AlertDialogAction>
+            </button>
           </div>
-        </AlertDialogContent>
-      </AlertDialog>
+        </DialogContent>
+      </Dialog>
 
       {/* Decline Confirmation Dialog */}
-      <AlertDialog
-        open={showDeclineConfirm}
-        onOpenChange={setShowDeclineConfirm}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Are you sure to Decline this user?
-            </AlertDialogTitle>
-          </AlertDialogHeader>
+      <Dialog open={showDeclineConfirm} onOpenChange={setShowDeclineConfirm}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Are you sure to Decline this user?</DialogTitle>
+          </DialogHeader>
+
           <div className="flex gap-3">
-            <AlertDialogCancel>No</AlertDialogCancel>
-            <AlertDialogAction
+            <button
+              onClick={() => setShowDeclineConfirm(false)}
+              className="px-4 py-2 border rounded"
+            >
+              No
+            </button>
+
+            <button
               onClick={handleDecline}
-              className="bg-[#F64A56] text-white hover:bg-[#F64A56]/90"
+              className="bg-[#F64A56] text-white px-4 py-2 rounded hover:bg-[#F64A56]/90"
             >
               Yes
-            </AlertDialogAction>
+            </button>
           </div>
-        </AlertDialogContent>
-      </AlertDialog>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
