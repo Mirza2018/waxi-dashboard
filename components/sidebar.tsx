@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Home,
   Users,
@@ -11,6 +11,8 @@ import {
   Settings,
   PanelLeft,
   ChevronDown,
+  ChevronUp,
+  UserRoundCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -19,7 +21,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useDispatch, useSelector } from "react-redux";
+import { getImageUrl } from "@/redux/getBaseUrl";
+import { RootState } from "@/redux/store";
+import { Button } from "./ui/button";
+import { toast } from "sonner";
+
+import Cookies from "universal-cookie";
+import { clearAuth } from "@/redux/slices/authSlice";
 
 type NavItem = {
   label: string;
@@ -48,13 +58,23 @@ const navItems: NavItem[] = [
     ],
   },
   { label: "Earnings", href: "/dashboard/earnings", icon: TrendingUp },
-  { label: "Subscription", href: "/dashboard/subscription", icon: TrendingUp },
+  {
+    label: "Subscription",
+    href: "/dashboard/subscription",
+    icon: UserRoundCheck,
+  },
   { label: "Profile Settings", href: "/dashboard/settings", icon: Settings },
 ];
 
 export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
+
+  const userInfo = useSelector((state: RootState) => state.auth.userInfo);
+  const imageUrl = getImageUrl(userInfo?.profileImage);
+  const router = useRouter();
+  const dispatch = useDispatch();
+  const cookies = new Cookies();
 
   const pathname = usePathname();
 
@@ -78,6 +98,28 @@ export function Sidebar() {
       }
       return newSet;
     });
+  };
+  const handleLogout = () => {
+    const toastId = toast.loading("Signing out...");
+
+    try {
+      // Remove the cookie
+      cookies.remove("waxi_dashboard_accessToken", { path: "/" });
+      cookies.remove("waxi_dashboard_accessToken", { path: "/dashboard" });
+
+      dispatch(clearAuth());
+
+      // Redirect to login
+      router.push("/auth/login");
+
+      toast.success("Signed out successfully!", {
+        id: toastId,
+        duration: 2000,
+      });
+    } catch (error) {
+      console.error("Signout Error:", error);
+      toast.error("Error during signout", { id: toastId, duration: 2000 });
+    }
   };
 
   return (
@@ -238,28 +280,48 @@ export function Sidebar() {
         </nav>
 
         {/* User */}
-        <div className="border-t border-[var(--secondary-bg)] p-4">
-          {collapsed ? (
-            <div className="flex justify-center">
-              <Avatar className="w-8 h-8">
-                <AvatarFallback className="bg-gradient-to-br  from-orange-500 to-amber-600 text-white">
-                  T
-                </AvatarFallback>
-              </Avatar>
-            </div>
-          ) : (
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-orange-400 to-orange-600 flex-shrink-0" />
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-[var(--secondary-text)] truncate">
-                  Takibul
-                </p>
-                <p className="text-xs text-[var(--secondary-text)] opacity-70">
-                  Administrator
-                </p>
-              </div>
-            </div>
-          )}
+        <div className="p-4 border-t border-[#E5E5E5]">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                className="h-12 w-full justify-between px-2 hover:bg-[#EFEFEF]"
+              >
+                <div className="flex items-center gap-3">
+                  <Avatar className="h-10 w-10  ring-1 ring-gray-200">
+                    <AvatarImage src={imageUrl} className="object-cover" />
+                    <AvatarFallback className="bg-white text-black">
+                      {userInfo?.fullName?.slice(0, 2) || "A"}
+                    </AvatarFallback>
+                  </Avatar>
+
+                  <div className="flex flex-col leading-none">
+                    <p className="text-sm font-semibold text-[#060709]">
+                      Admin
+                    </p>
+                    <p className="text-xs text-[#6B7280] truncate max-w-[120px]">
+                      {userInfo?.email || "admin@example.com"}
+                    </p>
+                  </div>
+                </div>
+
+                <ChevronUp className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent
+              align="end"
+              sideOffset={8}
+              className="w-[var(--radix-dropdown-menu-trigger-width)]"
+            >
+              <DropdownMenuItem
+                className="text-destructive"
+                onClick={handleLogout}
+              >
+                Sign Out
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 

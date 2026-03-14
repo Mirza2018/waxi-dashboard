@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, Search } from "lucide-react";
+import { ChevronDown, Eye, Search } from "lucide-react";
 import { Header } from "@/components/header";
 import { UserDetailsModal } from "@/components/user-details-modal";
 import {
@@ -14,6 +14,13 @@ import {
 } from "@/components/ui/table";
 import { useUsersUnApproveListQuery } from "@/redux/api/adminApi";
 import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu, 
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 
 const approvals = [
   {
@@ -352,7 +359,7 @@ const approvals = [
       },
     ],
   },
-];
+]; 
  
 export default function UsersApprovalsPage() {
   const [selectedUser, setSelectedUser] = useState<
@@ -462,6 +469,88 @@ export default function UsersApprovalsPage() {
                 ))}
               </TableBody>
             </Table>
+          </div>
+        </div>
+      </div>
+
+      {/* Pagination */}
+      <div className="flex items-center justify-between border-t border-border px-6 py-4">
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground">Rows per page</span>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm">
+                {rowsPerPage}
+                <ChevronDown className="ml-2 h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuItem
+                onClick={() => {
+                  setRowsPerPage(8);
+                  setCurrentPage(1);
+                }}
+              >
+                8
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setRowsPerPage(12);
+                  setCurrentPage(1);
+                }}
+              >
+                12
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setRowsPerPage(24);
+                  setCurrentPage(1);
+                }}
+              >
+                24
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground">
+            Page {currentPage} of {totalPages}
+          </span>
+          <div className="flex gap-1">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage(1)}
+              disabled={currentPage === 1}
+            >
+              {"<<"}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+              disabled={currentPage === 1}
+            >
+              {"<"}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                setCurrentPage(Math.min(totalPages, currentPage + 1))
+              }
+              disabled={currentPage === totalPages}
+            >
+              {">"}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage(totalPages)}
+              disabled={currentPage === totalPages}
+            >
+              {">>"}
+            </Button>
           </div>
         </div>
       </div>

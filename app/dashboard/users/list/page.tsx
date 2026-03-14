@@ -15,7 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu,
+  DropdownMenu, 
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
@@ -302,7 +302,7 @@ export default function UserListPage() {
                       {user?.earnings}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {user?.createdAt.slice(0,10)}
+                      {user?.createdAt.slice(0, 10)}
                     </TableCell>
                     <TableCell className="text-right">
                       <button
@@ -335,13 +335,28 @@ export default function UserListPage() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start">
-                  <DropdownMenuItem onClick={() => setRowsPerPage(8)}>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setRowsPerPage(8);
+                      setCurrentPage(1);
+                    }}
+                  >
                     8
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setRowsPerPage(12)}>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setRowsPerPage(12);
+                      setCurrentPage(1);
+                    }}
+                  >
                     12
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setRowsPerPage(24)}>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setRowsPerPage(24);
+                      setCurrentPage(1);
+                    }}
+                  >
                     24
                   </DropdownMenuItem>
                 </DropdownMenuContent>

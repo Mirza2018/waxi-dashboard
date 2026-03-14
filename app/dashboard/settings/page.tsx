@@ -1,63 +1,124 @@
 "use client";
 
-import React from "react";
+import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Camera, Eye, EyeOff, Lock } from "lucide-react";
-import Image from "next/image";
-import { cn } from "@/lib/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Lock, Eye, EyeOff, Camera, User } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "@/redux/store";
+import {} from // useMyProfileQuery,
+// useUpdatePasswordMutation,
+// useUpdateProfileMutation,
+"@/redux/api/adminApi";
+import { getImageUrl } from "@/redux/getBaseUrl";
+import { toast } from "sonner";
+import { clearAuth, setUserInfo } from "@/redux/slices/authSlice";
+import {
+  useUserGetProfileQuery,
+  useUserPasswordChangeMutation,
+  useUserUpdateProfileMutation,
+} from "@/redux/api/authApi";
+import { useRouter } from "next/navigation";
+import Cookies from "universal-cookie";
 
-// Zod schemas
-const editProfileSchema = z.object({
-  adminName: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Invalid email address"),
-  avatar: z.any().optional(),
+const profileSchema = z.object({
+  fullName: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Please enter a valid email"),
+  phoneNumber: z
+    .string()
+    .optional()
+    .refine(
+      (val) => !val || /^[0-9]{10,15}$/.test(val),
+      "Please enter a valid phone number",
+    ),
 });
 
-const changePasswordSchema = z
+const passwordSchema = z
   .object({
-    currentPassword: z
-      .string()
-      .min(6, "Password must be at least 6 characters"),
-    newPassword: z.string().min(6, "Password must be at least 6 characters"),
-    confirmPassword: z
-      .string()
-      .min(6, "Password must be at least 6 characters"),
+    currentPassword: z.string().min(1, "Current password is required"),
+    newPassword: z.string().min(8, "Password must be at least 8 characters"),
+    confirmPassword: z.string().min(1, "Please confirm your password"),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
     message: "Passwords don't match",
-    path: ["confirmPassword"], 
+    path: ["confirmPassword"],
   });
 
-type EditProfileFormData = z.infer<typeof editProfileSchema>;
-type ChangePasswordFormData = z.infer<typeof changePasswordSchema>;
+type ProfileFormValues = z.infer<typeof profileSchema>;
+type PasswordFormValues = z.infer<typeof passwordSchema>;
 
-const Profile = () => {
-  const [activeTab, setActiveTab] = React.useState<"edit" | "password">("edit");
-  const [avatarPreview, setAvatarPreview] = React.useState<string>(
-    "/placeholder-logo.png",
-  );
+function getPasswordStrength(password: string): {
+  strength: number;
+  label: string;
+  color: string;
+} {
+  let strength = 0;
+  if (password.length >= 8) strength++;
+  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+  if (/\d/.test(password)) strength++;
+  if (/[^a-zA-Z0-9]/.test(password)) strength++;
+
+  if (strength <= 1)
+    return { strength: 25, label: "Weak", color: "bg-red-500" };
+  if (strength === 2)
+    return { strength: 50, label: "Fair", color: "bg-orange-500" };
+  if (strength === 3)
+    return { strength: 75, label: "Good", color: "bg-yellow-500" };
+  return { strength: 100, label: "Strong", color: "bg-green-500" };
+}
+
+export default function Profile() {
+  const [updatePassword] = useUserPasswordChangeMutation();
   const [showCurrentPassword, setShowCurrentPassword] = React.useState(false);
   const [showNewPassword, setShowNewPassword] = React.useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const userInfo = useSelector((state: RootState) => state.auth.userInfo);
+  const [updateProfile] = useUserUpdateProfileMutation();
+  const { data, isLoading, isError } = useUserGetProfileQuery({});
+  const router = useRouter(); // ✅ Hook at top level
+  const dispatch = useDispatch(); // ✅ Hook at top level
+  const cookies = new Cookies();
 
-  // Edit Profile Form
-  const editProfileForm = useForm<EditProfileFormData>({
-    resolver: zodResolver(editProfileSchema),
+  const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
+  const [preview, setPreview] = React.useState<string | null>(
+    getImageUrl(userInfo?.profileImage || data?.data?.profileImage),
+  );
+
+  const profileForm = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileSchema),
     defaultValues: {
-      adminName: "Ayomide Obi",
-      email: "ayomideobi01@gmail.com",
+      fullName: "",
+      email: "",
+      phoneNumber: "",
     },
   });
+  React.useEffect(() => {
+    if (userInfo || data?.data?.attributes) {
+      profileForm.reset({
+        fullName: userInfo.fullName || data?.data?.fullName || "",
+        email: userInfo.email || data?.data?.email || "",
+      });
+      setPreview(
+        getImageUrl(userInfo?.profileImage || data?.data?.profileImage),
+      );
+    }
+  }, [userInfo, profileForm.reset, data?.data?.attributes]);
 
-  // Change Password Form
-  const changePasswordForm = useForm<ChangePasswordFormData>({
-    resolver: zodResolver(changePasswordSchema),
+  const passwordForm = useForm<PasswordFormValues>({
+    resolver: zodResolver(passwordSchema),
     defaultValues: {
       currentPassword: "",
       newPassword: "",
@@ -65,267 +126,365 @@ const Profile = () => {
     },
   });
 
-  // Handle avatar upload
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      // Validate file type
-      if (!file.type.startsWith("image/")) {
-        alert("Please select an image file");
-        return;
+  const newPassword = passwordForm.watch("newPassword");
+  const passwordStrength = getPasswordStrength(newPassword || "");
+
+  const onProfileSubmit = async (profileData: ProfileFormValues) => {
+    console.log("Profile updated:", profileData);
+    const toastId = toast.loading("Profile is updating...");
+
+    let userData = {
+      fullName: profileData.fullName,
+      // phone: profileData.phoneNumber,
+    };
+
+    try {
+      const formData = new FormData();
+      formData.append("data", JSON.stringify(userData));
+
+      if (selectedFile) {
+        formData.append("image", selectedFile);
       }
 
-      // Validate file size (max 5MB)
-      if (file.size > 5 * 1024 * 1024) {
-        alert("File size must be less than 5MB");
-        return;
-      }
+      const res = await updateProfile(formData).unwrap();
 
-      // Create preview
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setAvatarPreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+      dispatch(setUserInfo(res?.data));
 
-      // Set form value
-      editProfileForm.setValue("avatar", file);
+      toast.success("Profile updated successfully", {
+        id: toastId,
+        duration: 2000,
+      });
+    } catch (error) {
+      toast.error("There is a problem, please try later", {
+        id: toastId,
+        duration: 2000,
+      });
+    } finally {
+      setSelectedFile(null);
+      setPreview(null);
     }
   };
 
-  const triggerFileInput = () => {
-    fileInputRef.current?.click();
-  };
+  const onPasswordSubmit = async (data: PasswordFormValues) => {
+    console.log("Password updated:", data);
 
-  // Edit Profile Submit
-  const onEditProfileSubmit = (data: EditProfileFormData) => {
-    console.log("Edit Profile Data:", data);
-    // Here you would typically send this data to your API
-    // Example: await updateProfile(data);
-    alert("Profile updated successfully!");
-  };
+    const toastId = toast.loading("Password is updating...");
 
-  // Change Password Submit
-  const onChangePasswordSubmit = (data: ChangePasswordFormData) => {
-    console.log("Change Password Data:", data);
-    // Here you would typically send this data to your API
-    // Example: await changePassword(data);
-    alert("Password changed successfully!");
-    changePasswordForm.reset();
-  };
+    const passwordData = {
+      oldPassword: data.currentPassword,
+      newPassword: data.newPassword,
+    };
 
+    try {
+      const res = await updatePassword(passwordData).unwrap();
+
+      const successMessage = res?.message || "Password updated successfully";
+
+      toast.success(successMessage, {
+        id: toastId,
+        duration: 2000,
+      });
+
+      passwordForm.reset();
+
+      cookies.remove("waxi_dashboard_accessToken", { path: "/" });
+      cookies.remove("waxi_dashboard_accessToken", { path: "/dashboard" });
+
+      dispatch(clearAuth());
+
+      // redirect
+      router.push("/auth/login");
+    } catch (error: any) {
+      const errorMessage =
+        error?.data?.message || "Something went wrong, please try again";
+
+      toast.error(errorMessage, {
+        id: toastId,
+        duration: 2000,
+      });
+    }
+  };
   return (
-    <div className="max-w-2xl p-6 space-y-6">
-      {/* Tab Buttons */}
-      <div className="flex gap-2">
-        <Button
-          onClick={() => setActiveTab("edit")}
-          className={cn(
-            activeTab === "edit"
-              ? "bg-[#204A87] text-white"
-              : "bg-gray-200 hover:bg-gray-300 text-gray-700",
-          )}
-        >
-          Edit Profile
-        </Button>
-        <Button
-          onClick={() => setActiveTab("password")}
-          className={cn(
-            activeTab === "password"
-              ? "bg-[#204A87] text-white"
-              : "bg-gray-200 hover:bg-gray-300 text-gray-700",
-          )}
-        >
-          Change Password
-        </Button>
-      </div>
+    <div className="space-y-6 max-w-2xl">
+      <h1 className="text-xl font-semibold">Profile Settings</h1>
 
-      {/* Edit Profile Tab */}
-      {activeTab === "edit" && (
-        <form
-          onSubmit={editProfileForm.handleSubmit(onEditProfileSubmit)}
-          className="space-y-6"
-        >
-          {/* Avatar Upload */}
-          <div className="flex items-start gap-4">
-            <div className="relative">
-              <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-200">
-                <Image
-                  src={avatarPreview}
-                  alt="Avatar"
-                  width={80}
-                  height={80}
-                  className="object-cover w-full h-full"
-                />
+      <Tabs defaultValue="profile" className="w-full">
+        <TabsList className="grid w-full grid-cols-2 bg-muted p-1 rounded-lg">
+          <TabsTrigger
+            value="profile"
+            className="rounded-md transition-all 
+      data-[state=active]:bg-primary 
+      data-[state=active]:text-primary-foreground"
+          >
+            Edit Profile
+          </TabsTrigger>
+
+          <TabsTrigger
+            value="password"
+            className="rounded-md transition-all 
+      data-[state=active]:bg-primary 
+      data-[state=active]:text-primary-foreground"
+          >
+            Change Password
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="profile" className="mt-6">
+          <Form {...profileForm}>
+            <form
+              onSubmit={profileForm.handleSubmit(onProfileSubmit)}
+              className="space-y-6"
+            >
+              <div className="flex justify-center">
+                <div className="relative">
+                  <Avatar className="h-20 w-20 border-4 border-border">
+                    {preview ? (
+                      <img
+                        src={preview}
+                        alt="preview"
+                        className="h-full w-full object-cover rounded-full"
+                      />
+                    ) : (
+                      <AvatarFallback className="text-secondary-text">
+                        <User size={48} />
+                      </AvatarFallback>
+                    )}
+                  </Avatar>
+                  <div>
+                    <button
+                      type="button"
+                      className="absolute bottom-0 right-0 p-2 rounded-full bg-card border border-border hover:bg-accent"
+                      onClick={() =>
+                        document.getElementById("profile-image")?.click()
+                      }
+                    >
+                      <Camera className="h-4 w-4" />
+                    </button>
+                    <input
+                      id="profile-image"
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          setSelectedFile(file);
+                          setPreview(URL.createObjectURL(file));
+                        }
+                      }}
+                    />
+                  </div>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={triggerFileInput}
-                className="absolute bottom-0 right-0 bg-[#204A87]  text-white rounded-full p-1.5"
-              >
-                <Camera className="h-3.5 w-3.5" />
-              </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleAvatarChange}
-                className="hidden"
-              />
-            </div>
-          </div>
 
-          {/* Admin Name */}
-          <div className="space-y-2">
-            <Label htmlFor="adminName">Admin Name</Label>
-            <Input
-              id="adminName"
-              {...editProfileForm.register("adminName")}
-              placeholder="Ayomide Obi"
-              className="bg-card border-border"
-            />
-            {editProfileForm.formState.errors.adminName && (
-              <p className="text-sm text-red-600">
-                {editProfileForm.formState.errors.adminName.message}
-              </p>
-            )}
-          </div>
-
-          {/* Email */}
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              {...editProfileForm.register("email")}
-              placeholder="ayomideobi01@gmail.com"
-              className="bg-card border-border"
-            />
-            {editProfileForm.formState.errors.email && (
-              <p className="text-sm text-red-600">
-                {editProfileForm.formState.errors.email.message}
-              </p>
-            )}
-          </div>
-
-          {/* Submit Button */}
-          <div className="flex justify-end pt-4">
-            <Button type="submit" className="bg-[#204A87] text-white px-8">
-              Edit Profile
-            </Button>
-          </div>
-        </form>
-      )}
-
-      {/* Change Password Tab */}
-      {activeTab === "password" && (
-        <form
-          onSubmit={changePasswordForm.handleSubmit(onChangePasswordSubmit)}
-          className="space-y-6"
-        >
-          {/* Current Password */}
-          <div className="space-y-2">
-            <Label htmlFor="currentPassword">Enter Current password</Label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="currentPassword"
-                type={showCurrentPassword ? "text" : "password"}
-                {...changePasswordForm.register("currentPassword")}
-                placeholder="Enter your current password"
-                className="bg-card border-border pl-10 pr-10"
-              />
-              <button
-                type="button"
-                onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              >
-                {showCurrentPassword ? (
-                  <EyeOff className="h-4 w-4" />
-                ) : (
-                  <Eye className="h-4 w-4" />
+              <FormField
+                control={profileForm.control}
+                name="fullName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Full Name</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="Enter your name"
+                        className="bg-card border-border h-12 rounded-lg"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
                 )}
-              </button>
-            </div>
-            {changePasswordForm.formState.errors.currentPassword && (
-              <p className="text-sm text-red-600">
-                {changePasswordForm.formState.errors.currentPassword.message}
-              </p>
-            )}
-          </div>
-
-          {/* New Password */}
-          <div className="space-y-2">
-            <Label htmlFor="newPassword">New password</Label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="newPassword"
-                type={showNewPassword ? "text" : "password"}
-                {...changePasswordForm.register("newPassword")}
-                placeholder="Enter your new password"
-                className="bg-card border-border pl-10 pr-10"
               />
-              <button
-                type="button"
-                onClick={() => setShowNewPassword(!showNewPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              >
-                {showNewPassword ? (
-                  <EyeOff className="h-4 w-4" />
-                ) : (
-                  <Eye className="h-4 w-4" />
-                )}
-              </button>
-            </div>
-            {changePasswordForm.formState.errors.newPassword && (
-              <p className="text-sm text-red-600">
-                {changePasswordForm.formState.errors.newPassword.message}
-              </p>
-            )}
-          </div>
 
-          {/* Confirm Password */}
-          <div className="space-y-2">
-            <Label htmlFor="confirmPassword">Confirm password</Label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="confirmPassword"
-                type={showConfirmPassword ? "text" : "password"}
-                {...changePasswordForm.register("confirmPassword")}
-                placeholder="Enter your new password"
-                className="bg-card border-border pl-10 pr-10"
+              <FormField
+                control={profileForm.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl className="">
+                      <Input
+                        disabled
+                        placeholder="Enter your email"
+                        className="bg-card border-border h-12 rounded-lg "
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              >
-                {showConfirmPassword ? (
-                  <EyeOff className="h-4 w-4" />
-                ) : (
-                  <Eye className="h-4 w-4" />
+              {/* 
+              <FormField
+                control={profileForm.control}
+                name="phoneNumber"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Phone Number</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="Enter your phone number"
+                        className="bg-card border-border h-12 rounded-lg"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
                 )}
-              </button>
-            </div>
-            {changePasswordForm.formState.errors.confirmPassword && (
-              <p className="text-sm text-red-600">
-                {changePasswordForm.formState.errors.confirmPassword.message}
-              </p>
-            )}
-          </div>
+              /> */}
 
-          {/* Submit Button */}
-          <div className="flex justify-end pt-4">
-            <Button type="submit" className="bg-[#204A87] text-white px-8">
-              Change Password
-            </Button>
-          </div>
-        </form>
-      )}
+              <Button
+                type="submit"
+                className="w-full h-12 rounded-lg bg-primary text-background hover:bg-primary/90"
+              >
+                Save Changes
+              </Button>
+            </form>
+          </Form>
+        </TabsContent>
+
+        <TabsContent value="password" className="mt-6">
+          <Form {...passwordForm}>
+            <form
+              onSubmit={passwordForm.handleSubmit(onPasswordSubmit)}
+              className="space-y-6"
+            >
+              <FormField
+                control={passwordForm.control}
+                name="currentPassword"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Current Password</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-primary" />
+                        <Input
+                          type={showCurrentPassword ? "text" : "password"}
+                          placeholder="Enter current password"
+                          className="pl-10 pr-10 bg-card border-border h-12 rounded-lg"
+                          {...field}
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setShowCurrentPassword(!showCurrentPassword)
+                          }
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-primary hover:text-primary"
+                        >
+                          {showCurrentPassword ? (
+                            <Eye className="h-5 w-5" />
+                          ) : (
+                            <EyeOff className="h-5 w-5" />
+                          )}
+                        </button>
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={passwordForm.control}
+                name="newPassword"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>New Password</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-primary" />
+                        <Input
+                          type={showNewPassword ? "text" : "password"}
+                          placeholder="Enter new password"
+                          className="pl-10 pr-10 bg-card border-border h-12 rounded-lg"
+                          {...field}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowNewPassword(!showNewPassword)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-primary hover:text-primary"
+                        >
+                          {showNewPassword ? (
+                            <Eye className="h-5 w-5" />
+                          ) : (
+                            <EyeOff className="h-5 w-5" />
+                          )}
+                        </button>
+                      </div>
+                    </FormControl>
+                    {newPassword && (
+                      <div className="mt-2 space-y-1">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-muted-primary">
+                            Password strength
+                          </span>
+                          <span
+                            className={
+                              passwordStrength.strength === 100
+                                ? "text-green-500"
+                                : "text-muted-primary"
+                            }
+                          >
+                            {passwordStrength.label}
+                          </span>
+                        </div>
+                        <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
+                          <div
+                            className={`h-full transition-all duration-300 ${passwordStrength.color}`}
+                            style={{ width: `${passwordStrength.strength}%` }}
+                          />
+                        </div>
+                      </div>
+                    )}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={passwordForm.control}
+                name="confirmPassword"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Confirm Password</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-primary" />
+                        <Input
+                          type={showConfirmPassword ? "text" : "password"}
+                          placeholder="Confirm new password"
+                          className="pl-10 pr-10 bg-card border-border h-12 rounded-lg"
+                          {...field}
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setShowConfirmPassword(!showConfirmPassword)
+                          }
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-primary hover:text-primary"
+                        >
+                          {showConfirmPassword ? (
+                            <Eye className="h-5 w-5" />
+                          ) : (
+                            <EyeOff className="h-5 w-5" />
+                          )}
+                        </button>
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <Button
+                type="submit"
+                className="w-full h-12 rounded-lg bg-primary text-background hover:bg-primary/90"
+              >
+                Update Password
+              </Button>
+            </form>
+          </Form>
+        </TabsContent>
+      </Tabs>
     </div>
   );
-};
-
-export default Profile;
+}

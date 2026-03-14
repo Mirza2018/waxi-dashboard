@@ -57,7 +57,11 @@ export default function LoginPage() {
 
       dispatch(setAccessToken(res?.data?.accessToken));
       dispatch(setUserInfo(res?.data?.user));
-      cookies.set("waxi_dashboard_accessToken", res?.data?.accessToken);
+    cookies.set("waxi_dashboard_accessToken", res?.data?.accessToken, {
+      path: "/",
+      secure: true,
+      sameSite: "lax",
+    });
       toast.success(res.message || "Login successful", {
         id: toastId,
         duration: 2000,
@@ -170,7 +174,6 @@ export default function LoginPage() {
             disabled={isLoading}
             className="w-full bg-[var(--highlight)] hover:bg-[var(--highlight)]/90 text-white font-semibold h-12"
           >
-            Sign in
             {isLoading ? " Sign in..." : " Sign in"}
           </Button>
         </form>

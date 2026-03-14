@@ -22,133 +22,12 @@ import { ChevronDown, Search } from "lucide-react";
 import { useState } from "react";
 import { useRoomsCommunityListQuery } from "@/redux/api/adminApi";
 
-const raffles = [
-  {
-    id: 2345,
-    prize: "$1000",
-    createdBy: "Jacob Bell",
-    entryFee: "$10",
-    status: "Active",
-    drawDates: "Jan 26, 2026 | 02:26",
-    participants: "10/10",
-    winner: "-",
-  },
-  {
-    id: 2345,
-    prize: "$1000",
-    createdBy: "Jacob Bell",
-    entryFee: "$10",
-    status: "Completed",
-    drawDates: "Jan 26, 2026 | 02:26",
-    participants: "10/10",
-    winner: "Anthony Jacob",
-  },
-  {
-    id: 2345,
-    prize: "$1000",
-    createdBy: "Jacob Bell",
-    entryFee: "$10",
-    status: "Pending",
-    drawDates: "Jan 26, 2026 | 02:26",
-    participants: "10/10",
-    winner: "-",
-  },
-  {
-    id: 2345,
-    prize: "$1000",
-    createdBy: "Jacob Bell",
-    entryFee: "$10",
-    status: "Scheduled",
-    drawDates: "Jan 26, 2026 | 02:26",
-    participants: "10/10",
-    winner: "-",
-  },
-  {
-    id: 2345,
-    prize: "$1000",
-    createdBy: "Jacob Bell",
-    entryFee: "$10",
-    status: "Completed",
-    drawDates: "Jan 26, 2026 | 02:26",
-    participants: "10/10",
-    winner: "Anthony Jacob",
-  },
-  {
-    id: 2345,
-    prize: "$1000",
-    createdBy: "Jacob Bell",
-    entryFee: "$10",
-    status: "Completed",
-    drawDates: "Jan 26, 2026 | 02:26",
-    participants: "10/10",
-    winner: "Anthony Jacob",
-  },
-  {
-    id: 2345,
-    prize: "$1000",
-    createdBy: "Jacob Bell",
-    entryFee: "$10",
-    status: "Completed",
-    drawDates: "Jan 26, 2026 | 02:26",
-    participants: "10/10",
-    winner: "Anthony Jacob",
-  },
-  {
-    id: 2345,
-    prize: "$1000",
-    createdBy: "Jacob Bell",
-    entryFee: "$10",
-    status: "Active",
-    drawDates: "Jan 26, 2026 | 02:26",
-    participants: "10/10",
-    winner: "-",
-  },
-  {
-    id: 2345,
-    prize: "$1000",
-    createdBy: "Jacob Bell",
-    entryFee: "$10",
-    status: "Active",
-    drawDates: "Jan 26, 2026 | 02:26",
-    participants: "10/10",
-    winner: "-",
-  },
-  {
-    id: 2345,
-    prize: "$1000",
-    createdBy: "Jacob Bell",
-    entryFee: "$10",
-    status: "Active",
-    drawDates: "Jan 26, 2026 | 02:26",
-    participants: "10/10",
-    winner: "-",
-  },
-  {
-    id: 2345,
-    prize: "$1000",
-    createdBy: "Jacob Bell",
-    entryFee: "$10",
-    status: "Active",
-    drawDates: "Jan 26, 2026 | 02:26",
-    participants: "10/10",
-    winner: "-",
-  },
-  {
-    id: 2345,
-    prize: "$1000",
-    createdBy: "Jacob Bell",
-    entryFee: "$10",
-    status: "Active",
-    drawDates: "Jan 26, 2026 | 02:26",
-    participants: "10/10",
-    winner: "-",
-  },
-];
+
 
 export default function CommunityRafflesPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(8);
+  const [rowsPerPage, setRowsPerPage] = useState(1);
   const [userType, setUserType] = useState("all");
   function cleanQueryParams(obj: Record<string, any>): Record<string, any> {
     return Object.fromEntries(
@@ -196,7 +75,7 @@ export default function CommunityRafflesPage() {
                 variant="outline"
                 className="border-[#204A87] text-[#204A87] hover:bg-[#204A87]/5 bg-transparent"
               >
-                 {userType}
+                {userType}
                 <ChevronDown className="ml-2 h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -287,6 +166,89 @@ export default function CommunityRafflesPage() {
                 ))}
               </TableBody>
             </Table>
+          </div>
+          {/* Pagination */}
+          <div className="flex items-center justify-between border-t border-border px-6 py-4">
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">
+                Rows per page
+              </span>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    {rowsPerPage}
+                    <ChevronDown className="ml-2 h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setRowsPerPage(8);
+                      setCurrentPage(1);
+                    }}
+                  >
+                    8
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setRowsPerPage(12);
+                      setCurrentPage(1);
+                    }}
+                  >
+                    12
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setRowsPerPage(24);
+                      setCurrentPage(1);
+                    }}
+                  >
+                    24
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">
+                Page {currentPage} of {totalPages}
+              </span>
+              <div className="flex gap-1">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage(1)}
+                  disabled={currentPage === 1}
+                >
+                  {"<<"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                  disabled={currentPage === 1}
+                >
+                  {"<"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    setCurrentPage(Math.min(totalPages, currentPage + 1))
+                  }
+                  disabled={currentPage === totalPages}
+                >
+                  {">"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage(totalPages)}
+                  disabled={currentPage === totalPages}
+                >
+                  {">>"}
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
       </div>

@@ -56,7 +56,7 @@ export const authApi = baseApi.injectEndpoints({
 
     userGetProfile: build.query<Response, any>({
       query: (params) => ({
-        url: `/users/get-user-profile`,
+        url: `/users/get-my-profile`,
         method: "GET",
         params,
       }),

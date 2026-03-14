@@ -153,13 +153,13 @@ export const adminApi = baseApi.injectEndpoints({
       invalidatesTags: [tagTypes.subscription],
     }),
     ////Overview
-    subscriptionList: build.query<Response, any>({
+    countAll: build.query<Response, any>({
       query: (params) => ({
-        url: `/transaction/subscription-plan`,
+        url: `/admin/dashboard-overview`,
         method: "GET",
         params,
       }),
-      providesTags: [tagTypes.subscription],
+      // providesTags: [tagTypes.subscription],
     }),
 
     // end
@@ -189,4 +189,6 @@ export const {
   //Subscriptions
   useSubscriptionListQuery,
   useSubscriptionUpdateMutation,
+  ///Count
+  useCountAllQuery
 } = adminApi;

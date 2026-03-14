@@ -1,7 +1,7 @@
 "use client";
 
 import { Card } from "@/components/ui/card";
-import { Users, User, Gift, DollarSign, Eye, CarFront } from "lucide-react";
+import { Users, User, Gift, DollarSign, Eye, CarFront, Loader2, Loader } from "lucide-react";
 import {
   AreaChart,
   Area,
@@ -31,7 +31,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { UserDetailsModal } from "@/components/user-details-modal";
-import { useUsersUnApproveListQuery } from "@/redux/api/adminApi";
+import {
+  useCountAllQuery,
+  useUsersUnApproveListQuery,
+} from "@/redux/api/adminApi";
+import { Spinnaker } from "next/font/google";
 
 const userOverviewData = [
   { month: "Jan", users: 600 },
@@ -179,6 +183,7 @@ const approvals = [
 ];
 
 export default function OverviewPage() {
+  const { data: countAll, isLoading: countLoading } = useCountAllQuery({});
   const [selectedYear, setSelectedYear] = useState("2025");
   const [selectedUser, setSelectedUser] = useState<
     (typeof approvals)[0] | null
@@ -189,27 +194,31 @@ export default function OverviewPage() {
     userId: number | null;
   }>({ type: null, userId: null });
 
-  const StatCard = ({
-    icon: Icon,
-    label,
-    value,
-  }: {
-    icon: typeof Users;
-    label: string;
-    value: string;
-  }) => (
-    <Card className="bg-white p-6 border border-[var(--secondary-bg)] shadow-sm hover:shadow-md transition-shadow">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm text-[var(--secondary-text)] mb-2">{label}</p>
-          <h3 className="text-2xl font-bold text-[var(--secondary-text)]">
-            {value}
-          </h3>
-        </div>
-        <Icon className="w-6 h-6 text-[var(--highlight)]" />
+
+
+const StatCard = ({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: typeof Users;
+  label: string;
+  value: React.ReactNode;
+}) => (
+  <Card className="bg-white p-6 border border-[var(--secondary-bg)] shadow-sm hover:shadow-md transition-shadow">
+    <div className="flex items-start justify-between">
+      <div>
+        <p className="text-sm text-[var(--secondary-text)] mb-2">{label}</p>
+
+        <h3 className="text-2xl font-bold text-[var(--secondary-text)]">
+          {value}
+        </h3>
       </div>
-    </Card>
-  );
+
+      <Icon className="w-6 h-6 text-[var(--highlight)]" />
+    </div>
+  </Card>
+);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -229,17 +238,67 @@ export default function OverviewPage() {
   );
 
   const allUsers = data?.data?.users || [];
-  const pagination = data?.data?.meta;
-  const totalPages = pagination?.totalPage || 1;
+  const count = countAll?.data;
+
+  const formattedData = count?.userOverview.map((item) => {
+    const [month, value] = Object.entries(item)[0];
+
+    return {
+      month: month.charAt(0).toUpperCase() + month.slice(1),
+      users: value,
+    };
+  });
 
   return (
     <div className="space-y-6">
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard icon={Users} label="Total Users" value="12223" />
-        <StatCard icon={User} label="Pro Users" value="4567" />
-        <StatCard icon={CarFront} label="Total Raffle Created" value="1222" />
-        <StatCard icon={DollarSign} label="Overall Earnings" value="$12334" />
+        <StatCard
+          icon={Users}
+          label="Total Users"
+          value={
+            countLoading ? (
+              <Loader className="h-5 w-5 animate-spin" />
+            ) : (
+              (count?.totalUser ?? 0)
+            )
+          }
+        />
+        <StatCard
+          icon={User}
+          label="Pro Users"
+          value={
+            countLoading ? (
+              <Loader className="h-5 w-5 animate-spin" />
+            ) : (
+              (count?.proUser ?? 0)
+            )
+          }
+        />
+        <StatCard
+          icon={CarFront}
+          label="Total Raffle Created"
+          value={
+            countLoading ? (
+              <Loader className="h-5 w-5 animate-spin" />
+            ) : (
+              (count?.totalRaffle ?? 0)
+            )
+          }
+        />
+        <StatCard
+          icon={DollarSign}
+          label="Overall Earnings"
+          value={
+            countLoading ? (
+              <Loader className="h-5 w-5 animate-spin " />
+            ) : count?.totalEarning ? (
+              "$" + count?.totalEarning
+            ) : (
+              0
+            )
+          }
+        />
       </div>
 
       {/* Charts */}
@@ -250,7 +309,7 @@ export default function OverviewPage() {
             User Overview
           </h2>
           <ResponsiveContainer width="100%" height={250}>
-            <AreaChart data={userOverviewData}>
+            <AreaChart data={formattedData}>
               <defs>
                 <linearGradient id="colorUsers" x1="0" y1="0" x2="0" y2="1">
                   <stop
