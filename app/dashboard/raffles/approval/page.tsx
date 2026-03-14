@@ -196,11 +196,9 @@ export default function RaffleApprovalPage() {
 
   const [confirmAction, setConfirmAction] = useState<{
     type: "accept" | "decline" | null;
-    raffleId: number| string | null;
-  }>({ type: null, raffleId: null }); 
+    raffleId: number | string | null;
+  }>({ type: null, raffleId: null });
 
-
-  
   const handleAccept = async () => {
     const toastId = toast.loading("Accepting...");
 
@@ -235,14 +233,10 @@ export default function RaffleApprovalPage() {
     try {
       const res = await raffleReject(confirmAction?.raffleId).unwrap();
       console.log();
-      toast.success(
-        res?.message ||
-          "Raffles are declined successfully",
-        {
-          id: toastId,
-          duration: 2000,
-        },
-      );
+      toast.success(res?.message || "Raffles are declined successfully", {
+        id: toastId,
+        duration: 2000,
+      });
     } catch (error) {
       toast.error(
         error?.data?.message ||
@@ -265,55 +259,14 @@ export default function RaffleApprovalPage() {
         <h1 className="text-xl font-bold">Approvals</h1>
         {/* Search and Filter */}
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="relative flex-1 md:max-w-md">
-            <Search
-              // value={searchQuery}
-              // onChange={(e) => {
-              //   setSearchQuery(e.target.value);
-              //   setCurrentPage(1);
-              // }}
-              className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
-            />
-            <Input
-              placeholder="Search..."
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="pl-10"
-            />
-          </div>
           <div className="flex gap-4">
-            {/* <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="border-[#204A87] text-[#204A87] hover:bg-[#204A87]/5 bg-transparent"
-                >
-                  Status
-                  <ChevronDown className="ml-2 h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setUserType("all")}>
-                  All
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setUserType("Free")}>
-                  Free
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setUserType("Pro")}>
-                  Pro
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu> */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="outline"
                   className="border-[#204A87] text-[#204A87] hover:bg-[#204A87]/5 bg-transparent capitalize"
                 >
-                  {priceType === "all" ? "Status" : priceType}
+                  {priceType === "all" ? "Price Type" : priceType}
                   <ChevronDown className="ml-2 h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -358,12 +311,18 @@ export default function RaffleApprovalPage() {
                     <TableCell className="text-sm text-foreground">
                       {raffle?._id}
                     </TableCell>
-                    <TableCell className="text-sm text-foreground">
-                      {raffle?.fixedPrizeAmount
-                        ? "$" + raffle?.fixedPrizeAmount
-                        : "N/A"}
+                    <TableCell className="text-sm text-foreground capitalize">
+                      {raffle?.prizeType === "asset" ? (
+                        raffle?.assetDescription || "N/A"
+                      ) : (
+                        <>
+                          {raffle?.fixedPrizeAmount
+                            ? "$" + raffle?.fixedPrizeAmount
+                            : "N/A"}
+                        </>
+                      )}
                     </TableCell>
-                    <TableCell className="text-sm text-foreground">
+                    <TableCell className="text-sm text-foreground capitalize">
                       {raffle?.prizeType}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
@@ -373,7 +332,7 @@ export default function RaffleApprovalPage() {
                       {raffle?.entryFee ? "$" + raffle?.entryFee : "N/A"}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {raffle?.roomStartSchedule.slice(0, 10)}
+                      {raffle?.countdownEndsAt?.slice(0, 10)}
                     </TableCell>
                     {/* <TableCell className="text-sm text-foreground">
                       {raffle.minParticipants}
@@ -412,89 +371,89 @@ export default function RaffleApprovalPage() {
               </TableBody>
             </Table>
           </div>
-                    {/* Pagination */}
-                    <div className="flex items-center justify-between border-t border-border px-6 py-4">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm text-muted-foreground">
-                          Rows per page
-                        </span>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="outline" size="sm">
-                              {rowsPerPage}
-                              <ChevronDown className="ml-2 h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="start">
-                            <DropdownMenuItem
-                              onClick={() => {
-                                setRowsPerPage(8);
-                                setCurrentPage(1);
-                              }}
-                            >
-                              8
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => {
-                                setRowsPerPage(12);
-                                setCurrentPage(1);
-                              }}
-                            >
-                              12
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => {
-                                setRowsPerPage(24);
-                                setCurrentPage(1);
-                              }}
-                            >
-                              24
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm text-muted-foreground">
-                          Page {currentPage} of {totalPages}
-                        </span>
-                        <div className="flex gap-1">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setCurrentPage(1)}
-                            disabled={currentPage === 1}
-                          >
-                            {"<<"}
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                            disabled={currentPage === 1}
-                          >
-                            {"<"}
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() =>
-                              setCurrentPage(Math.min(totalPages, currentPage + 1))
-                            }
-                            disabled={currentPage === totalPages}
-                          >
-                            {">"}
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setCurrentPage(totalPages)}
-                            disabled={currentPage === totalPages}
-                          >
-                            {">>"}
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
+          {/* Pagination */}
+          <div className="flex items-center justify-between border-t border-border px-6 py-4">
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">
+                Rows per page
+              </span>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    {rowsPerPage}
+                    <ChevronDown className="ml-2 h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setRowsPerPage(8);
+                      setCurrentPage(1);
+                    }}
+                  >
+                    8
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setRowsPerPage(12);
+                      setCurrentPage(1);
+                    }}
+                  >
+                    12
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setRowsPerPage(24);
+                      setCurrentPage(1);
+                    }}
+                  >
+                    24
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">
+                Page {currentPage} of {totalPages}
+              </span>
+              <div className="flex gap-1">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage(1)}
+                  disabled={currentPage === 1}
+                >
+                  {"<<"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                  disabled={currentPage === 1}
+                >
+                  {"<"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    setCurrentPage(Math.min(totalPages, currentPage + 1))
+                  }
+                  disabled={currentPage === totalPages}
+                >
+                  {">"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage(totalPages)}
+                  disabled={currentPage === totalPages}
+                >
+                  {">>"}
+                </Button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 

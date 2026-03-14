@@ -138,6 +138,7 @@ export default function SystemRafflesPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(8);
   const [userType, setUserType] = useState("all");
+  const [entryFee, setEntryFee] = useState("all");
 
   function cleanQueryParams(obj: Record<string, any>): Record<string, any> {
     return Object.fromEntries(
@@ -150,6 +151,7 @@ export default function SystemRafflesPage() {
     limit: rowsPerPage,
     ...(searchQuery && { searchTerm: searchQuery }),
     ...(userType !== "all" && { filter: userType }),
+    ...(entryFee !== "all" && { entryFee: entryFee }),
     // ...(isMultiple !== "all" && { isMultiBooking: isMultiple }),
   };
 
@@ -164,7 +166,7 @@ export default function SystemRafflesPage() {
       <div className="space-y-6 p-2">
         <h1 className="text-xl font-bold">System Raffles</h1>
         {/* Search and Filter */}
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-4 md:flex-row ">
           {/* <div className="relative flex-1 md:max-w-md">
             <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -182,9 +184,9 @@ export default function SystemRafflesPage() {
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
-                className="border-[#204A87] text-[#204A87] hover:bg-[#204A87]/5 bg-transparent"
+                className="border-[#204A87] text-[#204A87] hover:bg-[#204A87]/5 capitalize bg-transparent"
               >
-                Status
+                {userType}
                 <ChevronDown className="ml-2 h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -192,14 +194,52 @@ export default function SystemRafflesPage() {
               <DropdownMenuItem onClick={() => setUserType("all")}>
                 All
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setUserType("complete")}>
-                Active
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setUserType("pending")}>
-                Completed
+              <DropdownMenuItem onClick={() => setUserType("open")}>
+                Open
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setUserType("active")}>
-                Pending
+                active
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setUserType("drawing")}>
+                Drawing
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setUserType("finalized")}>
+                Finalized
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                className="border-[#204A87] text-[#204A87] hover:bg-[#204A87]/5 capitalize bg-transparent"
+              >
+                {entryFee}
+                <ChevronDown className="ml-2 h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => setEntryFee("all")}>
+                All
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setEntryFee("1")}>
+                $ 1
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setEntryFee("5")}>
+                $ 5
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setEntryFee("10")}>
+                $ 10
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setEntryFee("15")}>
+                $ 15
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setEntryFee("20")}>
+                $ 20
+              </DropdownMenuItem>
+
+              <DropdownMenuItem onClick={() => setEntryFee("30")}>
+                $ 30
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -234,18 +274,16 @@ export default function SystemRafflesPage() {
                       {raffle?._id}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {raffle?.fixedPrizeAmount
-                        ? "$" + raffle?.fixedPrizeAmount
-                        : "N/A"}
+                      $ {raffle?.accumulatedPrize}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {raffle?.roomStartSchedule.slice(0, 10)}
+                      {raffle?.countdownEndsAt?.slice(0, 10)}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
                       {raffle?.entryFee ? "$" + raffle?.entryFee : "N/A"}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {raffle.participants}
+                      {raffle?.totalParticipants}
                     </TableCell>
                     <TableCell>
                       <span
@@ -263,7 +301,9 @@ export default function SystemRafflesPage() {
                       </span>
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {raffle.winner}
+                      {raffle?.winners
+                        .map((winner) => winner?.userId?.fullName)
+                        .join(", ") || "N/A"}
                     </TableCell>
                   </TableRow>
                 ))}

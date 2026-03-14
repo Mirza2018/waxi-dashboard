@@ -27,7 +27,7 @@ import { useRoomsCommunityListQuery } from "@/redux/api/adminApi";
 export default function CommunityRafflesPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(8);
   const [userType, setUserType] = useState("all");
   function cleanQueryParams(obj: Record<string, any>): Record<string, any> {
     return Object.fromEntries(
@@ -56,7 +56,7 @@ export default function CommunityRafflesPage() {
         <h1 className="text-xl font-bold">Community Raffles</h1>
         {/* Search and Filter */}
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="relative flex-1 md:max-w-md">
+          {/* <div className="relative flex-1 md:max-w-md">
             <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Search..."
@@ -67,7 +67,7 @@ export default function CommunityRafflesPage() {
               }}
               className="pl-10"
             />
-          </div>
+          </div> */}
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -83,14 +83,17 @@ export default function CommunityRafflesPage() {
               <DropdownMenuItem onClick={() => setUserType("all")}>
                 All
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setUserType("open")}>
+                Open
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setUserType("active")}>
-                Active
+                active
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setUserType("completed")}>
-                Completed
+              <DropdownMenuItem onClick={() => setUserType("drawing")}>
+                Drawing
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setUserType("pending")}>
-                Pending
+              <DropdownMenuItem onClick={() => setUserType("finalized")}>
+                Finalized
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -152,14 +155,14 @@ export default function CommunityRafflesPage() {
                       </span>
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {raffle?.roomStartSchedule.slice(0, 10)}
+                      {raffle?.countdownEndsAt?.slice(0, 10)}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {raffle.participants}
+                      {raffle?.totalParticipants}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
                       {raffle?.winners
-                        .map((winner) => winner?.fullName)
+                        .map((winner) => winner?.userId?.fullName)
                         .join(", ") || "N/A"}
                     </TableCell>
                   </TableRow>

@@ -18,7 +18,6 @@ export function proxy(request: NextRequest) {
 
   // Check for the token in cookies
   const token = request.cookies.get("waxi_dashboard_accessToken")?.value;
-  console.log(token);
 
   if (!token) {
     const url = request.nextUrl.clone();

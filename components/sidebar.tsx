@@ -281,47 +281,14 @@ export function Sidebar() {
 
         {/* User */}
         <div className="p-4 border-t border-[#E5E5E5]">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                className="h-12 w-full justify-between px-2 hover:bg-[#EFEFEF]"
-              >
-                <div className="flex items-center gap-3">
-                  <Avatar className="h-10 w-10  ring-1 ring-gray-200">
-                    <AvatarImage src={imageUrl} className="object-cover" />
-                    <AvatarFallback className="bg-white text-black">
-                      {userInfo?.fullName?.slice(0, 2) || "A"}
-                    </AvatarFallback>
-                  </Avatar>
-
-                  <div className="flex flex-col leading-none">
-                    <p className="text-sm font-semibold text-[#060709]">
-                      Admin
-                    </p>
-                    <p className="text-xs text-[#6B7280] truncate max-w-[120px]">
-                      {userInfo?.email || "admin@example.com"}
-                    </p>
-                  </div>
-                </div>
-
-                <ChevronUp className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-
-            <DropdownMenuContent
-              align="end"
-              sideOffset={8}
-              className="w-[var(--radix-dropdown-menu-trigger-width)]"
-            >
-              <DropdownMenuItem
-                className="text-destructive"
-                onClick={handleLogout}
-              >
-                Sign Out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="flex items-center gap-3">
+            <Avatar className="h-10 w-10  ring-1 ring-gray-200">
+              <AvatarImage src={imageUrl} className="object-cover" />
+              <AvatarFallback className="bg-white text-black">
+                {userInfo?.fullName?.slice(0, 2) || "A"}
+              </AvatarFallback>
+            </Avatar>
+          </div>
         </div>
       </div>
 
