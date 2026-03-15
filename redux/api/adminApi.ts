@@ -145,11 +145,13 @@ export const adminApi = baseApi.injectEndpoints({
     }),
 
     subscriptionUpdate: build.mutation<Response, any>({
-      query: (body) => ({
-        url: `/transaction/upsert-subscription`,
-        method: "PUT",
-        body,
-      }),
+      query: ({ id, data }) => {
+        return {
+          url: `/transaction/upsert-subscription/${id}`,
+          method: "PUT",
+          body: data,
+        };
+      },
       invalidatesTags: [tagTypes.subscription],
     }),
     ////Overview
@@ -190,5 +192,5 @@ export const {
   useSubscriptionListQuery,
   useSubscriptionUpdateMutation,
   ///Count
-  useCountAllQuery
+  useCountAllQuery,
 } = adminApi;

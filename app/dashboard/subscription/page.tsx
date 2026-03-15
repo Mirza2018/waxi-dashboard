@@ -29,38 +29,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-const initialPlans = [
-  {
-    id: 1,
-    name: "Premium Plan",
-    price1: 4.99,
-    price12: 54.99,
-    features: [
-      "Access to all Free features",
-      "6 additional lessons",
-      "Video-based learning modules",
-      "Advanced quizzes",
-      "Ad-free experience",
-    ],
-  },
-  {
-    id: 2,
-    name: "Deluxe Plan",
-    price1: 6.99,
-    price12: 64.99,
-    features: [
-      "AI-generated quizzes",
-      "Open-ended questions",
-      "AI-powered feedback (identifying mistakes and suggesting improvements)",
-      "Personalized progress evaluation",
-    ],
-  },
-];
 
 export default function Subscription() {
   const { data, isLoading } = useSubscriptionListQuery({});
-  const [updatePlan] = useSubscriptionUpdateMutation();
-  const plan = data?.data;
+  const [loading, setLoading] = useState(false);
+  const [subscriptionUpdate] = useSubscriptionUpdateMutation();
+  const plans = data?.data;
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editPlan, setEditPlan] = useState(null);
@@ -81,19 +55,34 @@ export default function Subscription() {
   };
 
   const handleSave = async () => {
+    if (loading) return;
+
+    setLoading(true);
     const toastId = toast.loading("Please wait...");
+
+    const data = {
+      title: formName,
+      amount: Number(formPrice),
+      validateDay: String(formdays),
+      feature: formFeatures,
+    };
+    const sendData = {
+      id: editPlan?._id,
+      data,
+    };
+
+    console.log(sendData);
+    
+
     try {
-      const res = await updatePlan({
-        title: formName,
-        amount: Number(formPrice),
-        validateDay: String(formdays),
-        feature: formFeatures,
-      }).unwrap();
-      console.log(res);
+      const res = await subscriptionUpdate(sendData).unwrap();
+
       toast.success(res?.message || "Plan updated successfully", {
         id: toastId,
         duration: 2000,
       });
+
+      setModalOpen(false); // close modal only on success
     } catch (error) {
       toast.error(
         error?.data?.message ||
@@ -104,8 +93,9 @@ export default function Subscription() {
           duration: 2000,
         },
       );
+    } finally {
+      setLoading(false);
     }
-    setModalOpen(false);
   };
 
   return (
@@ -114,41 +104,41 @@ export default function Subscription() {
         <h1 className="text-xl font-bold">Subscription</h1>
 
         <div className="flex flex-wrap  gap-6">
-          {/* {plans.map((plan) => ( */}
-          <div
-            key={plan?._id}
-            className="bg-card border border-border rounded-xl p-6 relative w-96"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold text-foreground text-center flex-1">
-                {plan?.title}
-              </h2>
+          {plans?.map((plan) => (
+            <div
+              key={plan?._id}
+              className="bg-card border border-border rounded-xl p-6 relative w-96"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-bold text-foreground text-center flex-1">
+                  {plan?.title}
+                </h2>
+              </div>
+              <div className="border-t border-border my-4" />
+              <div className="flex items-baseline gap-2 mb-6">
+                <span className="text-4xl font-bold text-foreground">
+                  ${plan?.amount}
+                </span>
+                <span className="text-muted-foreground font-medium">
+                  /{plan?.validateDay} days
+                </span>
+              </div>
+              <div className="space-y-3 mb-6">
+                {plan?.feature?.map((f, i) => (
+                  <div key={i} className="flex items-start gap-2">
+                    <CheckCircle2
+                      size={20}
+                      className="text-primary mt-0.5 shrink-0"
+                    />
+                    <span className="text-sm text-foreground">{f}</span>
+                  </div>
+                ))}
+              </div>
+              <Button className="w-full" onClick={() => openEdit(plan)}>
+                Edit
+              </Button>
             </div>
-            <div className="border-t border-border my-4" />
-            <div className="flex items-baseline gap-2 mb-6">
-              <span className="text-4xl font-bold text-foreground">
-                ${plan?.amount}
-              </span>
-              <span className="text-muted-foreground font-medium">
-                /{plan?.validateDay} days
-              </span>
-            </div>
-            <div className="space-y-3 mb-6">
-              {plan?.feature.map((f, i) => (
-                <div key={i} className="flex items-start gap-2">
-                  <CheckCircle2
-                    size={20}
-                    className="text-primary mt-0.5 shrink-0"
-                  />
-                  <span className="text-sm text-foreground">{f}</span>
-                </div>
-              ))}
-            </div>
-            <Button className="w-full" onClick={() => openEdit(plan)}>
-              Edit
-            </Button>
-          </div>
-          {/* ))} */}
+          ))}
         </div>
 
         <Dialog open={modalOpen} onOpenChange={setModalOpen}>
@@ -245,8 +235,12 @@ export default function Subscription() {
                   </button>
                 </CollapsibleContent>
               </Collapsible>
-              <Button className="w-full" onClick={handleSave}>
-                Save Change
+              <Button
+                className="w-full"
+                onClick={handleSave}
+                disabled={loading}
+              >
+                {loading ? "Saving..." : "Save Change"}
               </Button>
             </div>
           </DialogContent>

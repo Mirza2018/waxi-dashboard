@@ -57,12 +57,25 @@ const navItems: NavItem[] = [
       { label: "Approval", href: "/dashboard/raffles/approval" },
     ],
   },
-  { label: "Earnings", href: "/dashboard/earnings", icon: TrendingUp },
+  // { label: "Earnings", href: "/dashboard/earnings", icon: TrendingUp },
+
+  {
+    label: "Earnings",
+    icon: TrendingUp,
+    submenu: [
+      {
+        label: "Subscription",
+        href: "/dashboard/earnings-subscription",
+      },
+      { label: "Commission", href: "/dashboard/earnings-commission" },
+    ],
+  },
   {
     label: "Subscription",
     href: "/dashboard/subscription",
     icon: UserRoundCheck,
   },
+
   { label: "Profile Settings", href: "/dashboard/settings", icon: Settings },
 ];
 
