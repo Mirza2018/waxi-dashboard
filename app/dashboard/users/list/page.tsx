@@ -273,7 +273,7 @@ export default function UserListPage() {
                     <TableCell className="text-sm text-foreground">
                       {user?._id}
                     </TableCell>
-                    <TableCell className="text-sm text-foreground">
+                    <TableCell className="text-sm text-foreground capitalize">
                       {user?.fullName}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
