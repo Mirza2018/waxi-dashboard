@@ -1,7 +1,16 @@
 "use client";
 
 import { Card } from "@/components/ui/card";
-import { Users, User, Gift, DollarSign, Eye, CarFront, Loader2, Loader } from "lucide-react";
+import {
+  Users,
+  User,
+  Gift,
+  DollarSign,
+  Eye,
+  CarFront,
+  Loader2,
+  Loader,
+} from "lucide-react";
 import {
   AreaChart,
   Area,
@@ -33,6 +42,7 @@ import {
 import { UserDetailsModal } from "@/components/user-details-modal";
 import {
   useCountAllQuery,
+  useEarningAllQuery,
   useUsersUnApproveListQuery,
 } from "@/redux/api/adminApi";
 import { Spinnaker } from "next/font/google";
@@ -184,7 +194,15 @@ const approvals = [
 
 export default function OverviewPage() {
   const { data: countAll, isLoading: countLoading } = useCountAllQuery({});
-  const [selectedYear, setSelectedYear] = useState("2025");
+  const currentYear = new Date().getFullYear();
+
+  const [selectedYear, setSelectedYear] = useState(currentYear.toString());
+
+  const { data: earningData, isLoading: earningLoading } = useEarningAllQuery({
+    year: selectedYear,
+  });
+
+  const years = [currentYear - 1, currentYear, currentYear + 1];
   const [selectedUser, setSelectedUser] = useState<
     (typeof approvals)[0] | null
   >(null);
@@ -194,31 +212,29 @@ export default function OverviewPage() {
     userId: number | null;
   }>({ type: null, userId: null });
 
+  const StatCard = ({
+    icon: Icon,
+    label,
+    value,
+  }: {
+    icon: typeof Users;
+    label: string;
+    value: React.ReactNode;
+  }) => (
+    <Card className="bg-white p-6 border border-[var(--secondary-bg)] shadow-sm hover:shadow-md transition-shadow">
+      <div className="flex items-start justify-between">
+        <div>
+          <p className="text-sm text-[var(--secondary-text)] mb-2">{label}</p>
 
+          <h3 className="text-2xl font-bold text-[var(--secondary-text)]">
+            {value}
+          </h3>
+        </div>
 
-const StatCard = ({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: typeof Users;
-  label: string;
-  value: React.ReactNode;
-}) => (
-  <Card className="bg-white p-6 border border-[var(--secondary-bg)] shadow-sm hover:shadow-md transition-shadow">
-    <div className="flex items-start justify-between">
-      <div>
-        <p className="text-sm text-[var(--secondary-text)] mb-2">{label}</p>
-
-        <h3 className="text-2xl font-bold text-[var(--secondary-text)]">
-          {value}
-        </h3>
+        <Icon className="w-6 h-6 text-[var(--highlight)]" />
       </div>
-
-      <Icon className="w-6 h-6 text-[var(--highlight)]" />
-    </div>
-  </Card>
-);
+    </Card>
+  );
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -248,6 +264,12 @@ const StatCard = ({
       users: value,
     };
   });
+  const earningFormattedData = Object.entries(
+    earningData?.data?.earning || {},
+  ).map(([month, value]) => ({
+    month: month[0].toUpperCase() + month.slice(1),
+    earnings: value,
+  }));
 
   return (
     <div className="space-y-6">
@@ -349,19 +371,21 @@ const StatCard = ({
               Earning Overview
             </h2>
             <Select value={selectedYear} onValueChange={setSelectedYear}>
-              <SelectTrigger className="w-24 h-9 text-sm">
+              <SelectTrigger className="w-24 h-9 text-sm bg-primary text-white hover:bg-primary/90">
                 <SelectValue />
               </SelectTrigger>
+
               <SelectContent>
-                <SelectItem value="2023">2023</SelectItem>
-                <SelectItem value="2024">2024</SelectItem>
-                <SelectItem value="2025">2025</SelectItem>
-                <SelectItem value="2026">2026</SelectItem>
+                {years.map((year) => (
+                  <SelectItem key={year} value={year.toString()}>
+                    {year}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
           <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={earningOverviewData}>
+            <BarChart data={earningFormattedData}>
               <CartesianGrid
                 strokeDasharray="3 3"
                 stroke="var(--secondary-bg)"

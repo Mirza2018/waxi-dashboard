@@ -403,16 +403,9 @@ export default function UsersApprovalsPage() {
     <div>
       <div className="space-y-6 p-2">
         <h1 className="text-xl font-bold">User Approvals</h1>
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="relative flex-1 md:max-w-md">
-            <Search
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
-            />
+        <div className="flex gap-4 flex-wrap">
+          <div className="relative max-w-sm md:w-96 ">
+            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Search..."
               value={searchQuery}
@@ -420,7 +413,7 @@ export default function UsersApprovalsPage() {
                 setSearchQuery(e.target.value);
                 setCurrentPage(1);
               }}
-              className="pl-10"
+              className="pl-10 border-primary/50"
             />
           </div>
         </div>

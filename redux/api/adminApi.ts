@@ -163,7 +163,41 @@ export const adminApi = baseApi.injectEndpoints({
       }),
       // providesTags: [tagTypes.subscription],
     }),
-
+    earningAll: build.query<Response, any>({
+      query: (params) => ({
+        url: `/admin/earning-by-year`,
+        method: "GET",
+        params,
+      }),
+      // providesTags: [tagTypes.subscription],
+    }),
+    ///Complaints
+    complaintAll: build.query<Response, any>({
+      query: (params) => ({
+        url: `/complaint/complaint-list`,
+        method: "GET",
+        params,
+      }),
+      providesTags: [tagTypes.complaint],
+    }),
+    complainSendMail: build.mutation<Response, any>({
+      query: (body) => ({
+        url: `/complaint/send-complaint-mail`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: [tagTypes.complaint],
+    }),
+    complainStatusUpdate: build.mutation<Response, any>({
+      query: ({ id, status }) => {
+        return {
+          url: `/complaint/${id}/status`,
+          method: "PATCH",
+          body: status,
+        };
+      },
+      invalidatesTags: [tagTypes.complaint],
+    }),
     // end
   }),
 });
@@ -193,4 +227,9 @@ export const {
   useSubscriptionUpdateMutation,
   ///Count
   useCountAllQuery,
+  useEarningAllQuery,
+  //Complaints
+  useComplaintAllQuery,
+  useComplainSendMailMutation,
+  useComplainStatusUpdateMutation,
 } = adminApi;

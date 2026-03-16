@@ -167,26 +167,13 @@ export default function SystemRafflesPage() {
         <h1 className="text-xl font-bold">System Raffles</h1>
         {/* Search and Filter */}
         <div className="flex flex-col gap-4 md:flex-row ">
-          {/* <div className="relative flex-1 md:max-w-md">
-            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="Search..."
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="pl-10"
-            />
-          </div> */}
-
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
-                className="border-[#204A87] text-[#204A87] hover:bg-[#204A87]/5 capitalize bg-transparent"
+                className=" text-white hover:bg-primary/90 bg-primary capitalize"
               >
-                {userType}
+                {userType === "all" ? "All Raffles" : userType}
                 <ChevronDown className="ml-2 h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -212,9 +199,9 @@ export default function SystemRafflesPage() {
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
-                className="border-[#204A87] text-[#204A87] hover:bg-[#204A87]/5 capitalize bg-transparent"
+                className=" text-white hover:bg-primary/90 bg-primary capitalize"
               >
-                {entryFee}
+                {entryFee === "all" ? "All Entry Fee" : `$${entryFee}`}
                 <ChevronDown className="ml-2 h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -288,11 +275,11 @@ export default function SystemRafflesPage() {
                     <TableCell>
                       <span
                         className={`inline-block rounded-full px-3 py-1 text-xs font-medium ${
-                          raffle.status === "Active"
+                          raffle.status === "active"
                             ? "bg-[#22C55E]/10 text-[#22C55E]"
-                            : raffle.status === "Completed"
+                            : raffle.status === "finalized"
                               ? "bg-[#2563EB]/10 text-[#2563EB]"
-                              : raffle.status === "Pending"
+                              : raffle.status === "drawing"
                                 ? "bg-[#F59E0B]/10 text-[#F59E0B]"
                                 : "bg-[#8B5CF6]/10 text-[#8B5CF6]"
                         }`}

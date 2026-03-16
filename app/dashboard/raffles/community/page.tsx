@@ -73,9 +73,9 @@ export default function CommunityRafflesPage() {
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
-                className="border-[#204A87] text-[#204A87] hover:bg-[#204A87]/5 bg-transparent"
+                className=" text-white hover:bg-primary/90 bg-primary capitalize"
               >
-                {userType}
+                {userType === "all" ? "All Raffles" : userType}
                 <ChevronDown className="ml-2 h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -142,11 +142,11 @@ export default function CommunityRafflesPage() {
                     <TableCell>
                       <span
                         className={`inline-block rounded-full px-3 py-1 text-xs font-medium ${
-                          raffle.status === "Active"
+                          raffle.status === "active"
                             ? "bg-[#22C55E]/10 text-[#22C55E]"
-                            : raffle.status === "Completed"
+                            : raffle.status === "finalized"
                               ? "bg-[#2563EB]/10 text-[#2563EB]"
-                              : raffle.status === "Pending"
+                              : raffle.status === "drawing"
                                 ? "bg-[#F59E0B]/10 text-[#F59E0B]"
                                 : "bg-[#8B5CF6]/10 text-[#8B5CF6]"
                         }`}

@@ -264,7 +264,7 @@ export default function RaffleApprovalPage() {
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="outline"
-                  className="border-[#204A87] text-[#204A87] hover:bg-[#204A87]/5 bg-transparent capitalize"
+                  className=" text-white hover:bg-primary/90 bg-primary capitalize"
                 >
                   {priceType === "all" ? "Price Type" : priceType}
                   <ChevronDown className="ml-2 h-4 w-4" />

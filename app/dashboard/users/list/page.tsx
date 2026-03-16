@@ -15,7 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu, 
+  DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
@@ -177,20 +177,6 @@ export default function UserListPage() {
   const pagination = data?.data?.meta;
   const totalPages = pagination?.totalPage || 1;
 
-
-
-
-
-
-
-
-
-
-
-
-
-  
-
   const filteredUsers = users.filter((user) => {
     const matchesSearch =
       user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -212,14 +198,14 @@ export default function UserListPage() {
       <div className="space-y-6 p-2">
         <h1 className="text-xl font-bold">User List</h1>
         {/* Search and Filter */}
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="relative flex-1 md:max-w-md">
+        <div className="flex gap-4 flex-wrap">
+          <div className="relative max-w-sm md:w-96 ">
             <Search
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setCurrentPage(1);
-              }}
+              // value={searchQuery}
+              // onChange={(e) => {
+              //   setSearchQuery(e.target.value);
+              //   setCurrentPage(1);
+              // }}
               className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
             />
             <Input
@@ -229,16 +215,20 @@ export default function UserListPage() {
                 setSearchQuery(e.target.value);
                 setCurrentPage(1);
               }}
-              className="pl-10"
+              className="pl-10 border-primary/50"
             />
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
-                className="border-[#204A87] text-[#204A87] hover:bg-[#204A87]/5 bg-transparent"
+                className=" text-white hover:bg-primary/90 bg-primary capitalize"
               >
-                User Type
+                {userType === "all"
+                  ? "All Users"
+                  : userType === "false"
+                    ? "Free"
+                    : "Pro"}
                 <ChevronDown className="ml-2 h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -293,13 +283,13 @@ export default function UserListPage() {
                       {user?.hasActiveSubscription ? "Pro" : "Free"}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {user?.raffles}
+                      {user?.totalRaffleCreated || 0}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {user?.address?.country}
+                      {user?.address?.country || "N/A"}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
-                      {user?.earnings}
+                      {user?.totalPrizeWon ? "$" + user?.totalPrizeWon : 0}
                     </TableCell>
                     <TableCell className="text-sm text-foreground">
                       {user?.createdAt.slice(0, 10)}

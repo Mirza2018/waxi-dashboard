@@ -19,6 +19,11 @@ export const metadata: Metadata = {
   title: "WAXI Admin Dashboard",
   description: "Admin Dashboard for WAXI App Management",
   generator: "Mirza",
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
+  },
 };
 
 export default function RootLayout({

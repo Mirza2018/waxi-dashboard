@@ -13,6 +13,7 @@ import {
   ChevronDown,
   ChevronUp,
   UserRoundCheck,
+  UserStar,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -74,6 +75,11 @@ const navItems: NavItem[] = [
     label: "Subscription",
     href: "/dashboard/subscription",
     icon: UserRoundCheck,
+  },
+  {
+    label: "Complaints",
+    href: "/dashboard/complaints",
+    icon: UserStar,
   },
 
   { label: "Profile Settings", href: "/dashboard/settings", icon: Settings },
