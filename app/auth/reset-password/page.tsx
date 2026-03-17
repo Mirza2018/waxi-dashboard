@@ -76,11 +76,21 @@ export default function ResetPasswordPage() {
       dispatch(clearAuth());
       dispatch(setAccessToken(res?.data?.accessToken));
       dispatch(setUserInfo(res?.data?.user));
-      cookies.set("veiligr_dashboard_accessToken", res?.data?.accessToken);
+      cookies.set("waxi_dashboard_accessToken", res?.data?.accessToken, {
+        path: "/",
+        sameSite: "lax",
+      });
       toast.success(res?.message || "Password successfully reset", {
         id: toastId,
         duration: 2000,
       });
+
+      if (res?.data?.user?.role !== "admin") {
+        return toast.warning("Please use admin Email to login Dashboard", {
+          id: toastId,
+          duration: 2000,
+        });
+      }
 
       router.push("/dashboard/overview");
 

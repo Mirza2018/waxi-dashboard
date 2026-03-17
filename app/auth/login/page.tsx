@@ -59,7 +59,6 @@ export default function LoginPage() {
       dispatch(setUserInfo(res?.data?.user));
     cookies.set("waxi_dashboard_accessToken", res?.data?.accessToken, {
       path: "/",
-      secure: true,
       sameSite: "lax",
     });
       toast.success(res.message || "Login successful", {
